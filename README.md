@@ -3,7 +3,7 @@
 Smart Campus is a web-based campus complaint and service management system.
 
 🌐 **Live Website:**
-https://25f3000121.github.io/SmartCampus/
+https://smartcampus-kishore-0204.vercel.app/
 
 ## Features
 
