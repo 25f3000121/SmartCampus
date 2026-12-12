@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smartcampus-eight-delta.vercel.app/sitemap.xml
