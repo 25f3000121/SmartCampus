@@ -529,13 +529,14 @@ function mountDashboardWorkspace(){
   const shell=document.createElement("div");shell.className="workspace-layout";
   shell.innerHTML='<aside class="workspace-sidebar"><button type="button" class="sidebar-toggle" data-action="toggle-sidebar" aria-label="Expand or collapse menu">☰ <span class="sidebar-label">Menu</span></button><nav class="workspace-nav"></nav></aside><main class="workspace-main"><section id="operationPanel" class="operation-panel"></section></main>';
   const nav=shell.querySelector(".workspace-nav");
+  const glyphs={profile:"◉","new-complaint":"⚠","student-complaints":"☷","new-service":"＋","student-services":"▤","new-application":"▣","student-applications":"▤","student-notices":"▧","student-messages":"✉",feedback:"☆",faqs:"?","notifications":"♧","new-org-code":"⌁","org-membership-requests":"♙","org-students":"♟","org-complaints":"⚑","org-services":"▤","org-applications":"▣","new-notice":"▧","org-messages":"✉","org-feedback":"☆","super-orgs":"▦","create-org":"＋","super-admins":"♙","create-admin":"＋","super-students":"♟","super-complaints":"⚑","super-services":"▤","super-stats":"▥"};
   menu.querySelectorAll(".menu-card").forEach((card,index)=>{
     const title=card.querySelector("h3")?.textContent?.trim()||"Operation";
     card.querySelectorAll("button[data-action]").forEach(source=>{
       const action=source.dataset.action,label=source.textContent.trim()||title,item=document.createElement("button");
       item.type="button";item.className="sidebar-link";item.dataset.action=action;
       if(source.dataset.id)item.dataset.id=source.dataset.id;
-      item.innerHTML='<span class="sidebar-icon">'+(index+1)+'</span><span class="sidebar-label">'+esc(title==="Applications Hub"&&label!=="New Application"?label:title)+'</span>';
+      item.innerHTML='<span class="sidebar-icon">'+(glyphs[action]||"▦")+'</span><span class="sidebar-label">'+esc(title==="Applications Hub"&&label!=="New Application"?label:title)+'</span>';
       item.title=title+" · "+label;nav.appendChild(item);
     });
   });
