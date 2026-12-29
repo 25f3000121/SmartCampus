@@ -238,7 +238,7 @@ function superLoginForm() {
 async function render() {
   readSession();
   if (state.user && REAL_MODE) {
-    try { const r = await call("get_me"); state.user = r.user; state.customer = r.customer; state.organization = r.organization; const raw = JSON.parse(sessionStorage.getItem(sessionKey)); raw.user = r.user; raw.customer = r.customer; raw.organization = r.organization; sessionStorage.setItem(sessionKey, JSON.stringify(raw)); }
+    try { const r = await call("get_me"); state.user = r.user; state.customer = r.customer; state.organization = r.organization; state.userEmail = r.user.email || state.userEmail; const raw = JSON.parse(sessionStorage.getItem(sessionKey)); raw.user = r.user; raw.customer = r.customer; raw.organization = r.organization; sessionStorage.setItem(sessionKey, JSON.stringify(raw)); }
     catch { clearSession(); }
   }
   if (!state.user) { state.view="login"; document.getElementById("app").innerHTML=authView(); await populateAuthSelectors(); applyTheme(); bind(); return; }
@@ -247,7 +247,7 @@ async function render() {
   if (state.user.role === "STUDENT") document.getElementById("app").innerHTML = layout(await studentDashboard());
   else if (state.user.role === "ORG_ADMIN") document.getElementById("app").innerHTML = layout(await orgDashboard());
   else document.getElementById("app").innerHTML = layout(await superDashboard());
-  applyTheme();bind();
+  applyTheme();bind();mountDashboardWorkspace();
   if (state.user.must_change_password) { setTimeout(()=>toast("Your account has a temporary/demo password. Please change it."), 200); }
 }
 
@@ -339,6 +339,7 @@ function bind() {
       if (!el) return;
       const a = el.dataset.action;
       try {
+        if(a==='toggle-sidebar'){const shell=document.querySelector('.workspace-layout');if(shell){shell.classList.toggle('collapsed');localStorage.setItem('smartcampus.sidebar',shell.classList.contains('collapsed')?'collapsed':'expanded');}return;}
         if(a==='cycle-theme'){cycleTheme();return;}
         if(a==='show-login-roles'){state.rolePickerOpen=true;document.getElementById('app').innerHTML=authView();applyTheme();bind();return;}
         if(a==='hide-login-roles'){state.rolePickerOpen=false;state.loginMode=null;document.getElementById('app').innerHTML=authView();applyTheme();bind();return;}
@@ -513,6 +514,34 @@ function applicationForm(){modal('<h2>Online Application</h2><div class="form-gr
 async function submitApplication(){const details=formValue("mDetails"),subject=formValue("mSubject"),file=document.getElementById("mAttachmentFile")?.files?.[0];if(!details||!subject||!file)throw new Error("Complete the application and attach the required document.");if(file.size>10*1024*1024)throw new Error("File must be 10 MB or smaller.");const allowed=["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","image/jpeg","image/png","image/webp"];if(!allowed.includes(file.type))throw new Error("Unsupported document type.");const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("Unable to read the file."));reader.readAsDataURL(file);});const up=await call("student_upload_application_file",{file_name:file.name,mime_type:file.type,file_base64:base64});const r=await call("student_create_request",{request_type:formValue("mRequestType"),department:formValue("mDepartment"),subject,details,attachment_name:up.path});closeModal();toast("Application submitted. ID: "+r.id);await render();}
 async function createAdminModal(){const r=await call("super_organizations");modal('<h2>Invite Organization Admin</h2><div class="form-grid"><div class="field"><label>Organization</label><select id="mOrg">'+(r.organizations||[]).filter(o=>o.status==="ACTIVE").map(o=>'<option value="'+o.id+'">'+esc(o.name)+' ('+esc(o.code)+')</option>').join("")+'</select></div><div class="field"><label>Admin email address</label><input id="mAdminEmail" type="email" required></div><div class="notice">The administrator must verify their email with OTP before portal access.</div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="submit-create-admin">Send invitation</button></div></div>');}
 async function submitCreateAdmin(){const organization_id=Number(formValue("mOrg")),email=formValue("mAdminEmail").toLowerCase();if(!organization_id||!email||!email.includes("@"))throw new Error("Choose an organization and enter a valid admin email.");await call("super_invite_org_admin",{organization_id,email});closeModal();toast("Organization Admin invitation sent.");await render();}
+
+
+function mountDashboardWorkspace(){
+  const container=document.querySelector("#app main.page .container");
+  const menu=container?.querySelector(".menu-grid");
+  if(!container||!menu)return;
+  const header=container.querySelector(".dashboard-header"),stats=container.querySelector(".stats");
+  const home=(header?header.outerHTML:"")+(stats?stats.outerHTML:"")+'<div class="workspace-welcome"><span class="eyebrow">WORKSPACE</span><h2>Select an operation</h2><p>Choose an item from the left menu. The selected operation opens in this main workspace.</p></div>';
+  state.workspaceHomeHtml=home;
+  const shell=document.createElement("div");shell.className="workspace-layout";
+  shell.innerHTML='<aside class="workspace-sidebar"><button type="button" class="sidebar-toggle" data-action="toggle-sidebar" aria-label="Expand or collapse menu">☰ <span class="sidebar-label">Menu</span></button><nav class="workspace-nav"></nav></aside><main class="workspace-main"><section id="operationPanel" class="operation-panel"></section></main>';
+  const nav=shell.querySelector(".workspace-nav");
+  menu.querySelectorAll(".menu-card").forEach((card,index)=>{
+    const title=card.querySelector("h3")?.textContent?.trim()||"Operation";
+    card.querySelectorAll("button[data-action]").forEach(source=>{
+      const action=source.dataset.action,label=source.textContent.trim()||title,item=document.createElement("button");
+      item.type="button";item.className="sidebar-link";item.dataset.action=action;
+      if(source.dataset.id)item.dataset.id=source.dataset.id;
+      item.innerHTML='<span class="sidebar-icon">'+(index+1)+'</span><span class="sidebar-label">'+esc(title==="Applications Hub"&&label!=="New Application"?label:title)+'</span>';
+      item.title=title+" · "+label;nav.appendChild(item);
+    });
+  });
+  const panel=shell.querySelector("#operationPanel");panel.innerHTML=home;
+  if(header)header.remove();if(stats)stats.remove();menu.replaceWith(shell);
+  if(localStorage.getItem("smartcampus.sidebar")==="collapsed")shell.classList.add("collapsed");
+}
+function modal(content){const panel=document.getElementById("operationPanel");if(state.user&&panel){panel.innerHTML='<div class="operation-toolbar"><span>Selected operation</span><button type="button" class="icon-button" data-action="close-modal" aria-label="Close operation">×</button></div><div class="operation-content">'+content+'</div>';panel.classList.add("has-operation");return;}const d=document.getElementById("modal");document.getElementById("modalContent").innerHTML=content;d.showModal();}
+function closeModal(){const panel=document.getElementById("operationPanel");if(state.user&&panel){panel.innerHTML=state.workspaceHomeHtml||'<div class="workspace-welcome"><h2>Workspace</h2></div>';panel.classList.remove("has-operation");return;}const d=document.getElementById("modal");if(d.open)d.close();}
 
 (async()=>{
   await render();
