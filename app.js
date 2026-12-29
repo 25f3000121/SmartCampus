@@ -12,7 +12,13 @@ const DEMO_DB_KEY = "smartcampus.demo.db.v4";
 
 const state = {
   view: "login",
-  loginMode: "organization",
+  loginMode: null,
+  rolePickerOpen: false,
+  pendingOtp: null,
+  pendingSetup: null,
+  userEmail: "",
+  unreadCount: 0,
+  theme: localStorage.getItem("smartcampus.theme") || "system",
   customers: [],
   organizations: [],
   user: null,
@@ -59,11 +65,11 @@ function saveDemo(db) { localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db)); }
 function token() { try { const raw = JSON.parse(sessionStorage.getItem(sessionKey) || "null"); return raw?.token || ""; } catch { return ""; } }
 function setSession(payload) {
   sessionStorage.setItem(sessionKey, JSON.stringify(payload));
-  state.user = payload.user; state.customer = payload.customer || null; state.organization = payload.organization || null;
+  state.user = payload.user; state.customer = payload.customer || null; state.organization = payload.organization || null; state.userEmail = payload.identity?.email || payload.user?.email || state.userEmail || "";
 }
 function clearSession() {
   sessionStorage.removeItem(sessionKey);
-  state.user = null; state.customer = null; state.organization = null; state.data = null;
+  state.user = null; state.customer = null; state.organization = null; state.data = null; state.userEmail = ""; state.unreadCount = 0;
 }
 function readSession() {
   const raw = sessionStorage.getItem(sessionKey);
@@ -83,6 +89,9 @@ function htmlButton(text, action, cls="btn-secondary", extra="") { return `<butt
 async function call(action, payload = {}) {
   if (!REAL_MODE) return demoCall(action, payload);
   const headers = { "Content-Type": "application/json", apikey: CONFIG.SUPABASE_PUBLISHABLE_KEY };
+  const authState = sb ? await sb.auth.getSession() : null;
+  const accessToken = authState && authState.data && authState.data.session ? authState.data.session.access_token : null;
+  if (accessToken) headers.Authorization = "Bearer " + accessToken;
   const session = token();
   if (session) headers["x-smartcampus-session"] = session;
   const res = await fetch(`${CONFIG.SUPABASE_URL.replace(/\/$/, "")}/functions/v1/smartcampus-api`, {
@@ -216,34 +225,23 @@ async function demoCall(action, p) {
   throw new Error("Unsupported action or insufficient permission.");
 }
 
-function layout(content, subtitle="") {
-  const logged = state.user;
-  return `<div class="topbar"><div class="container topbar-inner"><div class="brand"><img class="brand-logo" src="SmartCampusLOGO.png" alt="Smart Campus logo"><div class="brand-copy">SmartCampus<small>${logged ? esc(state.customer?.name || "") + (state.user?.role === "SUPER_ADMIN" && state.customer?.id ? ` • Customer ID ${esc(state.customer.id)}` : "") : "Complaint & Service Management System"}</small></div></div><div class="nav-actions">${logged ? htmlButton("Logout","logout","btn-secondary") : ""}</div></div></div>${content}`;
-}
-function authView() {
-  return layout(`<main class="page"><div class="container"><section class="hero"><div class="hero-grid"><div><span class="badge">SMART CAMPUS</span><h1>SmartCampus – Campus issues,<br>managed smarter.</h1><p>A simpler way to connect students with college management.</p><div class="hero-badges"><span class="badge">Multiple organizations</span><span class="badge">Role-based access</span><span class="badge">Centralized management</span></div></div><div class="hero-card"><h3>One platform for your entire campus</h3><p>Submit complaints, request services and stay updated. College administrators can manage student requests, organizations and campus activities in one place.</p></div></div></section>${authCard()}</div></main>`);
-}
-function authCard() {
-  return `<section class="card auth-card"><div class="auth-head"><h2>${state.loginMode === "organization" ? "Organization Login" : "Super Admin Login"}</h2><p>${state.loginMode === "organization" ? "Students and Organization Admins" : "Customer-scoped Super Admin access"}</p></div><div class="auth-body"><div class="tabs"><button class="tab ${state.loginMode==='organization'?'active':''}" data-action="switch-login-org">Organization Login</button><button class="tab ${state.loginMode==='super'?'active':''}" data-action="switch-login-super">Super Admin</button></div>${state.loginMode === "organization" ? organizationLoginForm() : superLoginForm()}${!REAL_MODE ? '<div class="notice warning" style="margin-top:16px"><strong>Demo Mode:</strong> student1 / 1234, admin / admin123, superadmin / Admin@123. Demo data is stored only in this browser.<div style="margin-top:10px">'+htmlButton('Reset Demo Data','reset-demo','btn-warning btn-sm')+'</div></div>' : ''}</div></section>`;
-}
-function organizationLoginForm() {
-  return `<form id="orgLoginForm" class="form-grid"><div class="form-grid two"><div class="field"><label>Customer</label><select id="loginCustomer"><option value="">Loading...</option></select></div><div class="field"><label>Organization</label><select id="loginOrg"><option value="">Select customer first</option></select></div></div><div class="field"><label>Username</label><input id="loginUser" autocomplete="username" required></div><div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">LOGIN</button><button class="btn btn-ghost" type="button" data-action="register">New Student? Register Here</button></form>`;
-}
-function superLoginForm() {
-  return `<form id="superLoginForm" class="form-grid"><div class="field"><label>Customer</label><select id="superCustomer"><option value="">Loading...</option></select></div><div class="field"><label>Username</label><input id="superUser" required></div><div class="field"><label>Password</label><input id="superPass" type="password" required></div><button class="btn btn-primary" type="submit">LOGIN AS SUPER ADMIN</button><button class="btn btn-ghost" type="button" data-action="first-setup">First-time customer + Super Admin setup</button></form>`;
-}
-
+function applyTheme(){const t=state.theme||"system";document.documentElement.dataset.theme=t==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;}
+function cycleTheme(){const v=["system","light","dark"];state.theme=v[(v.indexOf(state.theme)+1)%v.length];localStorage.setItem("smartcampus.theme",state.theme);applyTheme();toast("Theme: "+state.theme);}
+function layout(content,subtitle=""){const u=state.user,role=u?String(u.role).replaceAll("_"," "):"",line=u?'<strong>'+esc(u.full_name)+'</strong> · '+esc(role):"Campus services, connected",bell=u?'<button type="button" class="icon-button notification-bell" data-action="notifications" aria-label="Notifications">♧<span class="unread-count">'+(state.unreadCount||0)+'</span></button>':"";return '<div class="topbar"><div class="container topbar-inner"><div class="brand"><img class="brand-logo" src="SmartCampusLOGO.png" alt="SmartCampus logo"><div class="brand-copy">SmartCampus<small>'+line+'</small></div></div><div class="nav-actions">'+bell+'<button type="button" class="btn btn-ghost theme-toggle" data-action="cycle-theme">◐ '+esc(state.theme)+'</button>'+(u?htmlButton("Logout","logout","btn-secondary"):"")+'</div></div></div>'+content;}
+function authView(){const roles=[["student","Student","Student services and applications"],["org","Organization Admin","Manage your organization"],["super","Super Admin","Manage organizations and admins"],["customer","Customer","Customer administration"]],cards=roles.map(r=>'<button type="button" class="role-card" data-action="choose-role:'+r[0]+'"><span class="role-symbol">'+(r[0]==="student"?"♙":r[0]==="org"?"▦":r[0]==="super"?"◈":"⌂")+'</span><strong>'+r[1]+'</strong><small>'+r[2]+'</small><span class="role-arrow">→</span></button>').join(""),picker=state.rolePickerOpen?'<section class="role-section"><div class="section-title"><h2>Choose your portal</h2><button type="button" class="btn btn-ghost" data-action="hide-login-roles">Close</button></div><div class="role-grid">'+cards+'</div></section>':"",faq='<section class="faq-section"><span class="eyebrow">HELP CENTRE</span><h2>Frequently asked questions</h2><div class="faq-grid"><details><summary>How do I sign in?</summary><p>Choose your portal, enter your email and verify the one-time code sent to your inbox.</p></details><details><summary>How can a new student join?</summary><p>Verify your email, enter the organization code or request access with your college portal ID. An administrator must approve the request.</p></details><details><summary>Where can I track applications?</summary><p>After signing in, open Applications to view your submissions and their status.</p></details></div></section>';return layout('<main class="home-page"><section class="home-hero"><div class="home-hero-copy"><img class="hero-logo" src="SmartCampusLOGO.png" alt="SmartCampus"><span class="eyebrow">SMART CAMPUS PLATFORM</span><h1>Campus services,<br><span>made simpler.</span></h1><p>One secure place for student requests, campus support and administration.</p><button type="button" class="btn btn-primary btn-large" data-action="show-login-roles">Login →</button></div><div class="hero-visual"><div class="hero-visual-card"><span class="visual-icon">⌂</span><strong>One connected campus</strong><p>Complaints · Applications · Notices · Services</p></div></div></section>'+picker+(state.loginMode?authCard():"")+faq+'</main>');}
+function authCard(){const names={student:"Student",org:"Organization Admin",super:"Super Admin",customer:"Customer"};return '<section class="card auth-card email-auth-card"><div class="auth-head"><span class="eyebrow">SECURE SIGN IN</span><h2>'+esc(names[state.loginMode]||"Login")+' Portal</h2><p>Sign in with your verified email address. No password required.</p></div><div class="auth-body"><form id="emailLoginForm" class="form-grid"><div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div><button class="btn btn-primary" type="submit">Send one-time code</button>'+(state.loginMode==="student"?'<button type="button" class="btn btn-ghost" data-action="student-register">New Student? Register Here</button>':"")+'<button type="button" class="btn btn-ghost" data-action="hide-login-roles">Back to portals</button></form></div></section>';}
 async function render() {
   readSession();
   if (state.user && REAL_MODE) {
     try { const r = await call("get_me"); state.user = r.user; state.customer = r.customer; state.organization = r.organization; const raw = JSON.parse(sessionStorage.getItem(sessionKey)); raw.user = r.user; raw.customer = r.customer; raw.organization = r.organization; sessionStorage.setItem(sessionKey, JSON.stringify(raw)); }
     catch { clearSession(); }
   }
-  if (!state.user) { state.view="login"; document.getElementById("app").innerHTML=authView(); await populateAuthSelectors(); bind(); return; }
+  if (!state.user) { state.view="login"; document.getElementById("app").innerHTML=authView(); applyTheme(); bind(); return; }
+  const n=await call("notifications_list").catch(()=>({notifications:[]}));state.unreadCount=(n.notifications||[]).filter(x=>!x.read).length;
   if (state.user.role === "STUDENT") document.getElementById("app").innerHTML = layout(await studentDashboard());
   else if (state.user.role === "ORG_ADMIN") document.getElementById("app").innerHTML = layout(await orgDashboard());
   else document.getElementById("app").innerHTML = layout(await superDashboard());
-  bind();
+  applyTheme();bind();
   if (state.user.must_change_password) { setTimeout(()=>toast("Your account has a temporary/demo password. Please change it."), 200); }
 }
 
