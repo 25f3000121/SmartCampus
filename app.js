@@ -360,7 +360,7 @@ function bind() {
         if(a==='switch-login-super'){state.loginMode='super';await render();return;}
         if(a==='register'){registerModal();return;}
         if(a==='first-setup'){setupModal();return;}
-        if(a==='close-modal'){closeModal();return;}
+        if(a==='close-modal'){if(state.pendingOperationOtp)cancelOperationOtp();else closeModal();return;}
         if(a==='reset-demo'){if(confirm('Reset all Demo Mode data in this browser? This cannot be undone.')){localStorage.removeItem(DEMO_DB_KEY);sessionStorage.removeItem(sessionKey);state.selectedSuperCustomerId=null;state.pendingSuperLogin=null;state.loginMode='organization';state.user=null;state.customer=null;state.organization=null;await render();toast('Demo data reset.');}return;}
         if(a==='profile'){profileModal();return;}
         if(a==='new-complaint'){complaintForm();return;}
