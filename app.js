@@ -79,7 +79,7 @@ function closeModal() { document.getElementById("modal").close(); }
 function formValue(id) { return document.getElementById(id)?.value.trim() || ""; }
 function htmlButton(text, action, cls="btn-secondary", extra="") { return `<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${esc(text)}</button>`; }
 
-async function call(action, payload = {}) {
+async function rawCall(action, payload = {}) {
   if (!REAL_MODE) return demoCall(action, payload);
   const headers = { "Content-Type": "application/json", apikey: CONFIG.SUPABASE_PUBLISHABLE_KEY };
   const authState = sb ? await sb.auth.getSession() : null;
@@ -94,7 +94,37 @@ async function call(action, payload = {}) {
   if (!res.ok || body.error) throw new Error(body.error || `Request failed (${res.status})`);
   return body;
 }
-
+async function call(action, payload = {}) {
+  if (!REAL_MODE || !state.user) return rawCall(action,payload);
+  const role = String(state.user.role || "").toUpperCase();
+  const studentActions = new Set(["notification_mark_read","student_upload_application_file","student_create_request","student_send_message","student_submit_feedback","mark_notification_read","student_escalate_complaint","student_create_complaint","student_create_service","change_password"]);
+  const sensitiveActions = new Set(["super_verify_organization","super_invite_org_admin","org_create_code","org_bulk_review_membership","org_review_membership","change_password","org_set_request_status","org_route_request","org_create_notice","org_set_student_status","org_set_complaint_status","org_delete_complaint","org_set_service_status","org_delete_service","super_create_organization","super_set_organization_status","super_create_org_admin","super_reset_org_admin_password","super_set_user_status"]);
+  const required = role==="STUDENT" ? studentActions.has(action) : (role==="ORG_ADMIN"||role==="SUPER_ADMIN") ? sensitiveActions.has(action) : false;
+  if (!required || payload.operation_challenge_id) return rawCall(action,payload);
+  if (state.pendingOperationOtp) throw new Error("Complete or cancel the current OTP verification first.");
+  const challenge = await rawCall("otp_operation_challenge",{target_action:action,operation_payload:payload});
+  const email = String(state.userEmail || challenge.email || "").trim().toLowerCase();
+  if (!email) throw new Error("No verified email is linked to this account. Update your verified email before continuing.");
+  const sent = await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  if (sent.error) throw new Error(sent.error.message || "Unable to send the operation verification code.");
+  const challengeId = await new Promise((resolve,reject)=>{
+    state.pendingOperationOtp={resolve,reject,challengeId:challenge.challenge_id,email};
+    modal('<h2>Verify this operation</h2><p>Enter the one-time code sent to <strong>'+esc(email)+'</strong> to continue.</p><div class="field"><label>Email verification code</label><input id="mOperationOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="cancel-operation-otp">Cancel</button><button type="button" class="btn btn-primary" data-action="verify-operation-otp">Verify and continue</button></div><p class="muted">This code is valid for this operation only and expires in five minutes.</p>');
+  });
+  return rawCall(action,{...payload,operation_challenge_id:challengeId});
+}
+async function verifyOperationOtp(){
+  const pending=state.pendingOperationOtp;if(!pending)throw new Error("No operation is waiting for verification.");
+  const code=formValue("mOperationOtp");if(!code)throw new Error("Enter the verification code.");
+  const result=await sb.auth.verifyOtp({email:pending.email,token:code,type:"email"});
+  if(result.error||!result.data?.session)throw new Error(result.error?.message||"Email verification failed.");
+  state.pendingOperationOtp=null;closeModal();pending.resolve(pending.challengeId);
+}
+function cancelOperationOtp(){
+  const pending=state.pendingOperationOtp;state.pendingOperationOtp=null;
+  if(pending)pending.reject(new Error("Operation cancelled. OTP was not verified."));
+  closeModal();
+}
 function makeDemoSession(user, customer, organization) {
   const t = "demo-" + Math.random().toString(36).slice(2) + Date.now();
   sessionStorage.setItem(sessionKey, JSON.stringify({ token: t, user, customer, organization }));
@@ -343,6 +373,8 @@ function bind() {
         if(a==='hide-login-roles'){state.rolePickerOpen=false;state.loginMode=null;document.getElementById('app').innerHTML=authView();applyTheme();bind();return;}
         if(a.startsWith('choose-role:')){state.loginMode=a.split(':')[1];state.rolePickerOpen=true;document.getElementById('app').innerHTML=authView();applyTheme();bind();return;}
         if(a==='verify-login-otp'){await verifyLoginOtp();return;}
+        if(a==='verify-operation-otp'){await verifyOperationOtp();return;}
+        if(a==='cancel-operation-otp'){cancelOperationOtp();return;}
         if(a==='student-join-code'){await submitStudentJoin('CODE');return;}
         if(a==='student-join-portal'){await submitStudentJoin('PORTAL');return;}
         if(a==='send-profile-otp'){await sendProfileOtp();return;}
