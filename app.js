@@ -565,6 +565,80 @@ function closeModal(){const panel=document.getElementById("operationPanel");if(s
 function createJoinCodeModal(){const code=Array.from(crypto.getRandomValues(new Uint8Array(5))).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();state.generatedJoinCode=code;modal('<h2>Create student join code</h2><p>Share this code privately with students. Each code is tied to your organization and requires admin approval after a student requests access.</p><div class="field"><label>Organization join code</label><input id="mJoinAdminCode" value="'+code+'" readonly></div><div class="field"><label>Maximum uses (optional)</label><input id="mJoinMaxUses" type="number" min="1" placeholder="Unlimited"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="save-join-code">Create and share</button></div>');}
 async function saveJoinCode(){const code=formValue("mJoinAdminCode")||state.generatedJoinCode,max_uses=formValue("mJoinMaxUses");const r=await call("org_create_code",{code,max_uses:max_uses?Number(max_uses):null});closeModal();modal('<h2>Join code created</h2><div class="notice success">Share this code with students who need to request access to your organization.</div><div class="field"><label>Organization join code</label><input value="'+esc(r.code)+'" readonly></div><div class="muted">Students must verify their email. Their membership remains pending until an administrator approves it.</div><div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-modal">Done</button></div>');}
 
+
+/* SmartCampus animated network background.
+   Vanilla JS canvas implementation; no React dependency. */
+function initSmartCampusNetworkBackground(){
+  if(document.querySelector(".smartcampus-background")) return;
+  const host=document.createElement("div");
+  host.className="smartcampus-background";
+  host.setAttribute("aria-hidden","true");
+  host.innerHTML='<canvas class="smartcampus-network-canvas"></canvas><span class="smartcampus-ambient smartcampus-ambient-cyan"></span><span class="smartcampus-ambient smartcampus-ambient-purple"></span>';
+  document.body.prepend(host);
+  const canvas=host.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:true});
+  if(!ctx)return;
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const darkQuery=window.matchMedia("(prefers-color-scheme: dark)");
+  let width=0,height=0,dpr=1,raf=0,visible=!document.hidden,particles=[];
+  const palette=()=>document.documentElement.dataset.theme==="dark"
+    ? {node:"0,229,255",lineA:"0,229,255",lineB:"139,53,255",grid:"75,125,205",strength:1}
+    : {node:"35,105,190",lineA:"20,130,190",lineB:"105,75,190",grid:"70,105,160",strength:.58};
+  const makeParticle=(initial=true)=>({x:Math.random()*width,y:initial?Math.random()*height:height+8,
+    vx:(Math.random()-.5)*.22,vy:-(Math.random()*.24+.08),size:Math.random()*1.35+.55,
+    alpha:Math.random()*.28+.18,phase:Math.random()*Math.PI*2,speed:Math.random()*.012+.004});
+  function resize(){
+    const oldW=width||window.innerWidth,oldH=height||window.innerHeight;
+    width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.7);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(18,Math.min(58,Math.floor(width/27)));
+    particles=Array.from({length:count},(_,i)=>{const p=makeParticle(true);if(i<Math.min(count,particles.length)){}return p;});
+    draw();
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,width,height);
+    const colors=palette(),grid=window.innerWidth<600?72:82;
+    ctx.lineWidth=.65;ctx.strokeStyle=`rgba(${colors.grid},${.045*colors.strength})`;ctx.beginPath();
+    for(let x=0;x<=width;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+    for(let y=0;y<=height;y+=grid){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+    ctx.stroke();
+    const maxDistance=window.innerWidth<600?94:132;
+    for(let i=0;i<particles.length;i++){
+      const p=particles[i];
+      if(!reducedMotion.matches&&visible){
+        p.x+=p.vx;p.y+=p.vy;p.phase+=p.speed;
+        if(p.y<-12||p.x<-12||p.x>width+12){Object.assign(p,makeParticle(false));}
+      }
+      const alpha=(.27+(.22*(Math.sin(p.phase)+1)/2))*colors.strength;
+      for(let j=i+1;j<particles.length;j++){
+        const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
+        if(dist<maxDistance){
+          const a=(1-dist/maxDistance)*.105*colors.strength;
+          const grad=ctx.createLinearGradient(p.x,p.y,q.x,q.y);
+          grad.addColorStop(0,`rgba(${colors.lineA},${a})`);
+          grad.addColorStop(1,`rgba(${colors.lineB},${a*.75})`);
+          ctx.strokeStyle=grad;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+        }
+      }
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${colors.node},${alpha})`;ctx.shadowBlur=5*colors.strength;
+      ctx.shadowColor=colors.strength===1?"#00e5ff":"#367fc0";ctx.fill();ctx.shadowBlur=0;
+    }
+  }
+  function loop(){if(!visible)return;draw();raf=requestAnimationFrame(loop);}
+  function restart(){cancelAnimationFrame(raf);draw();if(visible&&!reducedMotion.matches)raf=requestAnimationFrame(loop);}
+  function visibility(){visible=!document.hidden;restart();}
+  resize();
+  if(!reducedMotion.matches)restart();
+  window.addEventListener("resize",resize,{passive:true});
+  document.addEventListener("visibilitychange",visibility);
+  reducedMotion.addEventListener?.("change",restart);
+  darkQuery.addEventListener?.("change",()=>{if(document.documentElement.dataset.theme==="system")draw();});
+  new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+}
+
 (async()=>{
+  initSmartCampusNetworkBackground();
   await render();
 })();
