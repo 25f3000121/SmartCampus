@@ -592,7 +592,7 @@ function initSmartCampusNetworkBackground(){
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
     const count=Math.max(18,Math.min(58,Math.floor(width/27)));
-    particles=Array.from({length:count},(_,i)=>{const p=makeParticle(true);if(i<Math.min(count,particles.length)){}return p;});
+    particles=Array.from({length:count},()=>makeParticle(true));
     draw();
   }
   function draw(){
