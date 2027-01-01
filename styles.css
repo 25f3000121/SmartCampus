@@ -625,7 +625,7 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 .sidebar-link{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),0) scale(calc(1 + var(--pointer-proximity,0)*.055));transform-origin:center;transition:background .2s ease,color .2s ease,transform .16s ease,box-shadow .2s ease}
 .sidebar-link[style*="--pointer-proximity"]{box-shadow:0 5px 18px rgba(35,125,190,calc(var(--pointer-proximity,0)*.10))}
 .role-card,.menu-card{transform:scale(calc(1 + var(--pointer-proximity,0)*.025));transition:transform .18s ease,border-color .25s ease,box-shadow .25s ease}
-.smartcampus-cursor-glow{position:fixed;left:0;top:0;z-index:9999;width:32px;height:32px;border:1px solid rgba(0,174,220,.65);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;box-shadow:0 0 16px rgba(0,185,225,.26),inset 0 0 10px rgba(0,185,225,.12);transition:opacity .18s ease,width .18s ease,height .18s ease,background .18s ease}
+.smartcampus-cursor-glow{position:fixed;left:0;top:0;z-index:9999;width:32px;height:32px;border:1px solid rgba(0,174,220,.65);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;box-shadow:0 0 16px rgba(0,185,225,.26),inset 0 0 10px rgba(0,185,225,.12);transition:transform .075s linear,opacity .18s ease,width .18s ease,height .18s ease,background .18s ease}
 .smartcampus-cursor-glow.is-visible{opacity:.82}
 .smartcampus-cursor-glow.is-pressed{width:22px;height:22px;background:rgba(0,185,225,.12)}
 :root[data-theme="light"] .smartcampus-cursor-glow{mix-blend-mode:multiply;border-color:rgba(0,115,165,.62);box-shadow:0 0 15px rgba(0,135,185,.2)}
