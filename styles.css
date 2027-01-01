@@ -217,3 +217,23 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 :root[data-theme="light"] .smartcampus-ambient-purple{background:radial-gradient(circle,rgba(115,95,190,.075),transparent 72%)}
 @media(max-width:600px){.smartcampus-ambient{filter:blur(78px)}.smartcampus-ambient-cyan{width:78vw;height:78vw}.smartcampus-ambient-purple{width:82vw;height:82vw}}
 @media(prefers-reduced-motion:reduce){.smartcampus-ambient{animation:none!important}.smartcampus-network-canvas{opacity:.72}}
+
+
+/* GSAP visual polish: restrained neon depth that follows the active theme. */
+:root{--motion-glow:rgba(0,205,255,.16)}
+:root[data-theme="light"]{--motion-glow:rgba(36,112,190,.10)}
+:root[data-theme="dark"]{--motion-glow:rgba(0,229,255,.18)}
+.home-hero,.hero-card,.role-card,.card,.stat,.workspace-sidebar,.workspace-main,.auth-card,.email-auth-card{
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+}
+.home-hero{isolation:isolate}
+.home-hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 76% 30%,var(--motion-glow),transparent 38%);
+  opacity:.8;
+}
+.home-hero>*{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
