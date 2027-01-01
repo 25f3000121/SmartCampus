@@ -564,3 +564,70 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Role-specific portal motion and per-operation visual signatures. */
+#app[data-portal-role="student"] .dashboard-header{--role-accent:#12b8d8}
+#app[data-portal-role="org-admin"] .dashboard-header{--role-accent:#7357df}
+#app[data-portal-role="super-admin"] .dashboard-header{--role-accent:#d28a28}
+#app[data-portal-role] .dashboard-header{position:relative}
+#app[data-portal-role] .dashboard-header::after{content:"";display:block;position:absolute;left:0;bottom:-10px;width:clamp(54px,9vw,112px);height:3px;border-radius:9px;background:var(--role-accent,#16a9c9);transform-origin:left;animation:sc-role-underline .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sc-role-underline{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+.role-card{overflow:hidden;isolation:isolate;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.role-card::before{content:"";position:absolute;inset:-60% auto auto -35%;width:170%;height:150%;z-index:-1;opacity:.0;pointer-events:none;transition:opacity .35s ease;transform:rotate(-18deg)}
+.role-card--student::before{background:radial-gradient(ellipse,rgba(0,190,220,.22),transparent 62%);animation:sc-role-student 7s ease-in-out infinite}
+.role-card--org::before{background:radial-gradient(ellipse,rgba(125,90,235,.23),transparent 62%);animation:sc-role-admin 8s ease-in-out infinite}
+.role-card--super::before{background:radial-gradient(ellipse,rgba(230,165,65,.24),transparent 62%);animation:sc-role-super 9s ease-in-out infinite}
+.role-card:hover::before,.role-card:focus-visible::before{opacity:1}
+.role-card-orbit{position:absolute;right:18px;top:16px;width:36px;height:36px;border:1px solid currentColor;border-radius:50%;opacity:.38;pointer-events:none}
+.role-card--student .role-card-orbit{color:#0aaacb;box-shadow:inset 0 0 12px rgba(0,190,220,.2);animation:sc-orbit 6s linear infinite}
+.role-card--org .role-card-orbit{color:#8061df;border-style:dashed;animation:sc-orbit 10s linear infinite reverse}
+.role-card--super .role-card-orbit{color:#c78a2e;border-radius:9px;transform:rotate(45deg);animation:sc-super-pulse 3s ease-in-out infinite}
+.role-auth-card{position:relative;overflow:hidden;isolation:isolate}
+.role-auth-card .role-auth-accent{position:absolute;right:-54px;top:-62px;width:190px;height:190px;border-radius:50%;opacity:.22;pointer-events:none;filter:blur(2px);animation:sc-auth-breathe 5s ease-in-out infinite}
+.role-auth-card--student .role-auth-accent{background:radial-gradient(circle,#00b8d7,transparent 68%)}
+.role-auth-card--org .role-auth-accent{background:radial-gradient(circle,#8661e8,transparent 68%);animation-duration:7s}
+.role-auth-card--super .role-auth-accent{background:radial-gradient(circle,#d69a3e,transparent 68%);animation-duration:6s}
+@keyframes sc-role-student{50%{transform:translate(13%,10%) rotate(-18deg)}}
+@keyframes sc-role-admin{50%{transform:translate(-8%,12%) rotate(8deg)}}
+@keyframes sc-role-super{50%{transform:translate(8%,-8%) rotate(-28deg)}}
+@keyframes sc-orbit{to{transform:rotate(360deg)}}
+@keyframes sc-super-pulse{50%{scale:1.13;opacity:.72}}
+@keyframes sc-auth-breathe{50%{transform:scale(1.28);opacity:.34}}
+@media(prefers-reduced-motion:reduce){.role-card::before,.role-card-orbit,.role-auth-accent{animation:none!important}}
+
+#app[data-portal-role="student"] .workspace-sidebar{--portal-accent:#0aaecb}
+#app[data-portal-role="org-admin"] .workspace-sidebar{--portal-accent:#8060dd}
+#app[data-portal-role="super-admin"] .workspace-sidebar{--portal-accent:#c78b32}
+#app[data-portal-role] .workspace-sidebar{border-top:3px solid var(--portal-accent,#0aaecb)}
+.operation-toolbar{gap:10px}
+.operation-motion-mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);animation:sc-operation-mark 3s ease-in-out infinite}
+#operationPanel[data-operation-motion="profile"] .operation-motion-mark{border-radius:50%;animation:sc-profile-pulse 2.6s ease-in-out infinite}
+#operationPanel[data-operation-motion="complaint"] .operation-motion-mark{color:#df7652;animation:sc-complaint-shake 4s ease-in-out infinite}
+#operationPanel[data-operation-motion="application"] .operation-motion-mark{border-radius:5px;animation:sc-paper 3.4s ease-in-out infinite}
+#operationPanel[data-operation-motion="service"] .operation-motion-mark{animation:sc-service-spin 7s linear infinite}
+#operationPanel[data-operation-motion="message"] .operation-motion-mark{animation:sc-message-bob 2.8s ease-in-out infinite}
+#operationPanel[data-operation-motion="notice"] .operation-motion-mark{border-radius:5px 5px 12px 5px;animation:sc-notice-wave 3s ease-in-out infinite}
+#operationPanel[data-operation-motion="notification"] .operation-motion-mark{animation:sc-notification-ring 3.5s ease-in-out infinite}
+@keyframes sc-operation-mark{50%{transform:translateY(-3px) scale(1.06)}}
+@keyframes sc-profile-pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--brand) 10%,transparent);transform:scale(1.08)}}
+@keyframes sc-complaint-shake{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-9deg)}94%{transform:rotate(8deg)}97%{transform:rotate(-4deg)}}
+@keyframes sc-paper{50%{transform:translateY(-3px) rotate(-5deg)}}
+@keyframes sc-service-spin{to{transform:rotate(360deg)}}
+@keyframes sc-message-bob{50%{transform:translateY(-4px) scale(1.06)}}
+@keyframes sc-notice-wave{50%{transform:rotate(8deg) translateY(-3px)}}
+@keyframes sc-notification-ring{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}82%{transform:rotate(12deg)}88%{transform:rotate(-7deg)}}
+.sc-motion-enter{animation:sc-enter .62s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sc-enter{from{opacity:0;transform:translateY(16px) scale(.99);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+
+/* Pointer proximity: menu items subtly respond before they are hovered. */
+.workspace-nav{perspective:700px}
+.sidebar-link{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),0) scale(calc(1 + var(--pointer-proximity,0)*.055));transform-origin:center;transition:background .2s ease,color .2s ease,transform .16s ease,box-shadow .2s ease}
+.sidebar-link[style*="--pointer-proximity"]{box-shadow:0 5px 18px rgba(35,125,190,calc(var(--pointer-proximity,0)*.10))}
+.role-card,.menu-card{transform:scale(calc(1 + var(--pointer-proximity,0)*.025));transition:transform .18s ease,border-color .25s ease,box-shadow .25s ease}
+.smartcampus-cursor-glow{position:fixed;left:0;top:0;z-index:9999;width:32px;height:32px;border:1px solid rgba(0,174,220,.65);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;box-shadow:0 0 16px rgba(0,185,225,.26),inset 0 0 10px rgba(0,185,225,.12);transition:opacity .18s ease,width .18s ease,height .18s ease,background .18s ease}
+.smartcampus-cursor-glow.is-visible{opacity:.82}
+.smartcampus-cursor-glow.is-pressed{width:22px;height:22px;background:rgba(0,185,225,.12)}
+:root[data-theme="light"] .smartcampus-cursor-glow{mix-blend-mode:multiply;border-color:rgba(0,115,165,.62);box-shadow:0 0 15px rgba(0,135,185,.2)}
+@media(hover:none),(pointer:coarse){.smartcampus-cursor-glow{display:none!important}.sidebar-link,.role-card,.menu-card{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.smartcampus-cursor-glow{display:none!important}.sidebar-link,.role-card,.menu-card{transform:none!important;transition:none!important}.operation-motion-mark{animation:none!important}.sc-motion-enter{animation:none!important}}
