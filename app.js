@@ -656,11 +656,18 @@ function initSmartCampusExperienceMotion(){
   };
   function animateIn(el,kind){
     if(!el||reduced.matches)return;
+    const role=app.dataset.portalRole||"guest";
     if(window.gsap){
-      const from=kind==="operation"?{autoAlpha:0,y:18,scale:.99,filter:"blur(5px)"}:{autoAlpha:0,y:14,filter:"blur(4px)"};
-      window.gsap.fromTo(el,from,{autoAlpha:1,y:0,scale:1,filter:"blur(0px)",duration:.68,ease:"power3.out",clearProps:"filter"});
+      let from=kind==="operation"?{autoAlpha:0,y:18,scale:.99,filter:"blur(5px)"}:{autoAlpha:0,y:14,filter:"blur(4px)"};
+      if(kind==="page"&&el.classList.contains("dashboard-header")){
+        from=role==="student"?{autoAlpha:0,y:26,filter:"blur(5px)"}:role==="org-admin"?{autoAlpha:0,x:-30,filter:"blur(4px)"}:role==="super-admin"?{autoAlpha:0,scale:.94,rotation:1.5,filter:"blur(5px)"}:{autoAlpha:0,y:14};
+      }
+      window.gsap.fromTo(el,from,{autoAlpha:1,x:0,y:0,scale:1,rotation:0,filter:"blur(0px)",duration:.76,ease:"power3.out",clearProps:"filter"});
     }else{
       el.classList.remove("sc-motion-enter");
+      el.classList.toggle("sc-motion-enter--student",role==="student"&&el.classList.contains("dashboard-header"));
+      el.classList.toggle("sc-motion-enter--admin",role==="org-admin"&&el.classList.contains("dashboard-header"));
+      el.classList.toggle("sc-motion-enter--super",role==="super-admin"&&el.classList.contains("dashboard-header"));
       void el.offsetWidth;
       el.classList.add("sc-motion-enter");
     }
