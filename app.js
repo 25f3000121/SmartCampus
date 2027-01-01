@@ -638,7 +638,69 @@ function initSmartCampusNetworkBackground(){
   new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
 
+
+/* GSAP futuristic motion layer.
+   Progressive enhancement: the app remains fully usable if GSAP/CDN is unavailable. */
+function initSmartCampusGsapMotion(){
+  if(!window.gsap || window.__smartCampusGsapReady) return;
+  window.__smartCampusGsapReady=true;
+  const gsap=window.gsap;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  if(gsap.registerPlugin && window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+  if(reduced.matches) return;
+
+  const animated=new WeakSet();
+  let scanFrame=0;
+  const revealSelectors=[
+    ".home-hero > *", ".hero-grid > *", ".hero-card", ".role-card",
+    ".faq-grid details", ".section", ".stats .stat", ".menu-grid .menu-card",
+    ".workspace-sidebar", ".workspace-main", ".dashboard-header",
+    ".operation-content", ".auth-card", ".email-auth-card", ".notice-card"
+  ].join(",");
+  function animateNewContent(){
+    scanFrame=0;
+    const root=document.getElementById("app");
+    if(!root)return;
+    const candidates=[...root.querySelectorAll(revealSelectors)];
+    candidates.forEach((el,index)=>{
+      if(animated.has(el) || el.closest("dialog:not([open])"))return;
+      animated.add(el);
+      gsap.fromTo(el,
+        {autoAlpha:0,y:18,filter:"blur(5px)"},
+        {autoAlpha:1,y:0,filter:"blur(0px)",duration:.68,ease:"power3.out",
+         delay:Math.min(index%5,4)*.055,clearProps:"filter"});
+    });
+    root.querySelectorAll(".hero h1,.home-hero h1,.dashboard-header h1,.workspace-welcome h2").forEach(el=>{
+      if(animated.has(el))return;
+      animated.add(el);
+      gsap.fromTo(el,{y:16,autoAlpha:0},{y:0,autoAlpha:1,duration:.8,ease:"power3.out"});
+    });
+    root.querySelectorAll(".btn,.sidebar-link,.tab,.notification-bell").forEach(el=>{
+      if(el.dataset.gsapHoverReady)return;
+      el.dataset.gsapHoverReady="true";
+      el.addEventListener("mouseenter",()=>gsap.to(el,{y:-2,scale:1.025,duration:.2,ease:"power2.out",overwrite:true}));
+      el.addEventListener("mouseleave",()=>gsap.to(el,{y:0,scale:1,duration:.24,ease:"power2.out",overwrite:true}));
+    });
+  }
+  function scheduleScan(){if(!scanFrame)scanFrame=requestAnimationFrame(animateNewContent);}
+  const app=document.getElementById("app");
+  if(app){
+    new MutationObserver(scheduleScan).observe(app,{childList:true,subtree:true});
+    scheduleScan();
+  }
+  const modalContent=document.getElementById("modalContent");
+  if(modalContent)new MutationObserver(scheduleScan).observe(modalContent,{childList:true,subtree:true});
+  if(window.ScrollTrigger){
+    gsap.utils.toArray(".home-page .role-section,.home-page .faq-section,.page .section").forEach(el=>{
+      gsap.fromTo(el,{y:22,autoAlpha:0},{y:0,autoAlpha:1,duration:.7,ease:"power2.out",
+        scrollTrigger:{trigger:el,start:"top 88%",once:true}});
+    });
+  }
+  reduced.addEventListener?.("change",event=>{if(event.matches){gsap.globalTimeline.clear();if(window.ScrollTrigger)window.ScrollTrigger.getAll().forEach(t=>t.kill());}});
+}
+
 (async()=>{
   initSmartCampusNetworkBackground();
+  initSmartCampusGsapMotion();
   await render();
 })();
