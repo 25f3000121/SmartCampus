@@ -457,3 +457,21 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
     radial-gradient(ellipse at 78% 68%,rgba(0,175,225,.28),transparent 42%),
     linear-gradient(112deg,transparent 32%,rgba(0,190,225,.34) 48%,transparent 66%);
 }
+
+
+/* Remove the stock college photograph from the homepage hero. */
+.home-hero{
+  background-image:
+    radial-gradient(ellipse at 78% 22%,rgba(0,205,255,.20),transparent 38%),
+    radial-gradient(ellipse at 18% 82%,rgba(75,85,220,.18),transparent 42%),
+    linear-gradient(125deg,#07142b 0%,#102b52 52%,#10183b 100%) !important;
+  background-position:center;
+  background-size:cover;
+}
+:root[data-theme="light"] .home-hero{
+  background-image:
+    radial-gradient(ellipse at 78% 22%,rgba(0,165,205,.24),transparent 38%),
+    radial-gradient(ellipse at 18% 82%,rgba(90,100,205,.16),transparent 42%),
+    linear-gradient(125deg,#eaf5ff 0%,#dcecff 52%,#e9eaff 100%) !important;
+}
+:root[data-theme="light"] .home-hero > *{text-shadow:none}
