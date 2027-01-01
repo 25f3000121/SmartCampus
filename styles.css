@@ -391,3 +391,36 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 @media(prefers-reduced-motion:reduce){
   .smartcampus-background::after,.home-hero::before{animation:none!important}
 }
+
+/* Homepage image clarity + stronger, still restrained network motion in Light mode. */
+.home-hero{
+  background-image:
+    linear-gradient(110deg,rgba(12,25,49,.78),rgba(27,57,115,.64)),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85');
+  background-position:center;
+  background-size:cover;
+}
+:root[data-theme="light"] .home-hero{
+  background-image:
+    linear-gradient(110deg,rgba(12,25,49,.74),rgba(27,57,115,.58)),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85');
+}
+.smartcampus-network-canvas{opacity:1!important}
+:root[data-theme="light"] .smartcampus-network-canvas{opacity:1!important}
+:root[data-theme="light"] .smartcampus-background::after{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(0,145,195,.14),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(35,105,175,.11),transparent 42%);
+}
+:root[data-theme="light"] .home-hero::before{
+  opacity:.62;mix-blend-mode:screen;filter:none;
+  background:
+    radial-gradient(ellipse at 18% 30%,rgba(0,225,245,.22),transparent 38%),
+    radial-gradient(ellipse at 78% 68%,rgba(0,175,225,.20),transparent 42%),
+    linear-gradient(112deg,transparent 32%,rgba(0,190,225,.26) 48%,transparent 66%);
+  animation:smartcampus-hero-scan 12s ease-in-out infinite alternate!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-hero::before{animation:none!important}
+}
+
