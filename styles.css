@@ -318,3 +318,38 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
   .smartcampus-background::before,.smartcampus-background::after{animation:none!important}
 }
 
+
+
+/* Light theme tuning: retain vivid cyan/violet motion on bright surfaces. */
+:root[data-theme="light"] .smartcampus-background::before{
+  opacity:.86;mix-blend-mode:multiply;
+  background:
+    linear-gradient(118deg,transparent 25%,rgba(0,145,195,.30) 42%,rgba(100,70,195,.24) 51%,transparent 68%),
+    repeating-linear-gradient(0deg,rgba(20,105,165,.24) 0 1.5px,transparent 1.5px 54px),
+    repeating-linear-gradient(90deg,rgba(20,105,165,.24) 0 1.5px,transparent 1.5px 54px);
+}
+:root[data-theme="light"] .smartcampus-background::after{
+  opacity:1;filter:blur(28px);
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(0,165,215,.25),transparent 28%),
+    radial-gradient(ellipse at 82% 70%,rgba(125,75,220,.22),transparent 32%),
+    radial-gradient(ellipse at 58% 12%,rgba(0,125,205,.18),transparent 25%);
+}
+:root[data-theme="light"] .smartcampus-ambient{
+  mix-blend-mode:multiply;filter:blur(88px);
+}
+:root[data-theme="light"] .smartcampus-ambient-cyan{
+  background:radial-gradient(circle,rgba(0,155,205,.24),transparent 70%);
+}
+:root[data-theme="light"] .smartcampus-ambient-purple{
+  background:radial-gradient(circle,rgba(115,75,205,.20),transparent 72%);
+}
+:root[data-theme="light"] .home-hero::before{
+  opacity:.72;mix-blend-mode:screen;
+  background:
+    linear-gradient(112deg,transparent 28%,rgba(0,225,255,.32) 46%,rgba(155,125,255,.24) 54%,transparent 70%),
+    repeating-linear-gradient(0deg,rgba(225,250,255,.34) 0 1.5px,transparent 1.5px 30px),
+    repeating-linear-gradient(90deg,rgba(225,250,255,.30) 0 1.5px,transparent 1.5px 30px);
+}
+:root[data-theme="light"]{--motion-glow:rgba(20,125,195,.20)}
+
