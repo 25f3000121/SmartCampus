@@ -475,3 +475,64 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
     linear-gradient(125deg,#eaf5ff 0%,#dcecff 52%,#e9eaff 100%) !important;
 }
 :root[data-theme="light"] .home-hero > *{text-shadow:none}
+
+
+/* Floating homepage hero: remove the enclosing panel so the animated page
+   background remains visible behind the logo and hero content. */
+.home-page{max-width:1320px}
+.home-hero{
+  min-height:clamp(420px,68vh,680px);
+  padding:clamp(24px,5vw,76px) clamp(8px,2vw,28px);
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:visible;
+  gap:clamp(24px,5vw,72px);
+}
+.home-hero::before,.home-hero::after{display:none!important;content:none!important}
+.home-hero>div:first-child{position:relative;z-index:2}
+.hero-logo{
+  width:clamp(84px,10vw,132px);
+  height:clamp(84px,10vw,132px);
+  margin:0 0 24px;
+  filter:drop-shadow(0 12px 28px rgba(0,175,230,.24));
+  animation:smartcampus-logo-float 5s ease-in-out infinite;
+}
+.hero-visual{
+  min-height:300px;
+  padding:clamp(18px,3vw,38px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  animation:smartcampus-visual-float 7s ease-in-out infinite;
+}
+.hero-visual strong{
+  font-size:clamp(24px,3vw,38px);
+  line-height:1.15;
+  color:var(--ink);
+  text-shadow:0 0 28px rgba(0,190,230,.16);
+}
+.hero-visual p{color:var(--muted);font-size:15px;letter-spacing:.04em}
+@keyframes smartcampus-logo-float{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-13px) rotate(2deg)}
+}
+@keyframes smartcampus-visual-float{
+  0%,100%{transform:translateY(4px)}
+  50%{transform:translateY(-10px)}
+}
+@media(max-width:850px){
+  .home-hero{min-height:0;padding:34px 6px 44px;gap:10px}
+  .hero-visual{min-height:150px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-logo,.hero-visual{animation:none!important}
+}
