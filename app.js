@@ -651,38 +651,48 @@ function initSmartCampusGsapMotion(){
 
   const animated=new WeakSet();
   let scanFrame=0;
-  const revealSelectors=[
-    ".home-hero > *", ".hero-grid > *", ".hero-card", ".role-card",
-    ".faq-grid details", ".section", ".stats .stat", ".menu-grid .menu-card",
-    ".workspace-sidebar", ".workspace-main", ".dashboard-header",
-    ".operation-content", ".auth-card", ".email-auth-card", ".notice-card"
+  const selectors=[
+    ".home-hero", ".home-hero > div", ".hero-visual", ".hero-logo",
+    ".role-section", ".role-card", ".faq-section", ".faq-section details",
+    ".auth-card", ".email-auth-card", ".dashboard-header", ".stats .stat",
+    ".menu-grid .menu-card", ".workspace-welcome", ".workspace-sidebar",
+    ".workspace-main", ".operation-panel", ".operation-content", ".notice-card",
+    ".page > .container > .section"
   ].join(",");
-  function animateNewContent(){
+
+  function animateContent(){
     scanFrame=0;
     const root=document.getElementById("app");
     if(!root)return;
-    const candidates=[...root.querySelectorAll(revealSelectors)];
-    candidates.forEach((el,index)=>{
+    root.querySelectorAll(selectors).forEach((el,index)=>{
       if(animated.has(el) || el.closest("dialog:not([open])"))return;
       animated.add(el);
+      const isHero=el.classList.contains("home-hero");
       gsap.fromTo(el,
-        {autoAlpha:0,y:18,filter:"blur(5px)"},
-        {autoAlpha:1,y:0,filter:"blur(0px)",duration:.68,ease:"power3.out",
-         delay:Math.min(index%5,4)*.055,clearProps:"filter"});
+        {autoAlpha:0,y:isHero?26:18,filter:"blur(6px)"},
+        {autoAlpha:1,y:0,filter:"blur(0px)",duration:isHero?1.05:.72,
+         ease:"power3.out",delay:Math.min(index%6,5)*.075,clearProps:"filter"});
     });
-    root.querySelectorAll(".hero h1,.home-hero h1,.dashboard-header h1,.workspace-welcome h2").forEach(el=>{
-      if(animated.has(el))return;
-      animated.add(el);
-      gsap.fromTo(el,{y:16,autoAlpha:0},{y:0,autoAlpha:1,duration:.8,ease:"power3.out"});
+
+    root.querySelectorAll(".hero-visual").forEach(el=>{
+      if(el.dataset.gsapFloatReady)return;
+      el.dataset.gsapFloatReady="true";
+      gsap.to(el,{y:-10,duration:2.8,repeat:-1,yoyo:true,ease:"sine.inOut"});
+      gsap.to(el,{boxShadow:"0 0 34px rgba(0,210,255,.22)",duration:2.1,repeat:-1,yoyo:true,ease:"sine.inOut"});
     });
-    root.querySelectorAll(".btn,.sidebar-link,.tab,.notification-bell").forEach(el=>{
+    root.querySelectorAll(".hero-logo").forEach(el=>{
+      if(el.dataset.gsapLogoReady)return;
+      el.dataset.gsapLogoReady="true";
+      gsap.fromTo(el,{scale:.88,rotation:-5},{scale:1,rotation:0,duration:1.1,ease:"back.out(1.7)"});
+    });
+    root.querySelectorAll(".btn,.sidebar-link,.tab,.notification-bell,.role-card").forEach(el=>{
       if(el.dataset.gsapHoverReady)return;
       el.dataset.gsapHoverReady="true";
-      el.addEventListener("mouseenter",()=>gsap.to(el,{y:-2,scale:1.025,duration:.2,ease:"power2.out",overwrite:true}));
-      el.addEventListener("mouseleave",()=>gsap.to(el,{y:0,scale:1,duration:.24,ease:"power2.out",overwrite:true}));
+      el.addEventListener("pointerenter",()=>gsap.to(el,{y:-4,scale:1.025,duration:.22,ease:"power2.out",overwrite:true}));
+      el.addEventListener("pointerleave",()=>gsap.to(el,{y:0,scale:1,duration:.26,ease:"power2.out",overwrite:true}));
     });
   }
-  function scheduleScan(){if(!scanFrame)scanFrame=requestAnimationFrame(animateNewContent);}
+  function scheduleScan(){if(!scanFrame)scanFrame=requestAnimationFrame(animateContent);}
   const app=document.getElementById("app");
   if(app){
     new MutationObserver(scheduleScan).observe(app,{childList:true,subtree:true});
@@ -691,16 +701,22 @@ function initSmartCampusGsapMotion(){
   const modalContent=document.getElementById("modalContent");
   if(modalContent)new MutationObserver(scheduleScan).observe(modalContent,{childList:true,subtree:true});
   if(window.ScrollTrigger){
-    gsap.utils.toArray(".home-page .role-section,.home-page .faq-section,.page .section").forEach(el=>{
-      gsap.fromTo(el,{y:22,autoAlpha:0},{y:0,autoAlpha:1,duration:.7,ease:"power2.out",
-        scrollTrigger:{trigger:el,start:"top 88%",once:true}});
+    gsap.utils.toArray("#app .role-section,#app .faq-section,#app .page .section").forEach(el=>{
+      if(animated.has(el))return;
+      gsap.fromTo(el,{y:24,autoAlpha:0},{y:0,autoAlpha:1,duration:.8,ease:"power2.out",
+        scrollTrigger:{trigger:el,start:"top 90%",once:true}});
     });
   }
-  reduced.addEventListener?.("change",event=>{if(event.matches){gsap.globalTimeline.clear();if(window.ScrollTrigger)window.ScrollTrigger.getAll().forEach(t=>t.kill());}});
+  reduced.addEventListener?.("change",event=>{
+    if(event.matches){
+      gsap.globalTimeline.clear();
+      if(window.ScrollTrigger)window.ScrollTrigger.getAll().forEach(t=>t.kill());
+    }
+  });
 }
 
 (async()=>{
   initSmartCampusNetworkBackground();
-  initSmartCampusGsapMotion();
   await render();
+  initSmartCampusGsapMotion();
 })();
