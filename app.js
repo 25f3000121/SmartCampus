@@ -264,6 +264,7 @@ function superLoginForm() {
 
 async function render() {
   readSession();
+  window.smartCampusCurrentRole=state.user?.role||"";
   if (state.user && REAL_MODE) {
     try { const r = await call("get_me"); state.user = r.user; state.customer = r.customer; state.organization = r.organization; state.userEmail = r.user.email || state.userEmail; const raw = JSON.parse(sessionStorage.getItem(sessionKey)); raw.user = r.user; raw.customer = r.customer; raw.organization = r.organization; sessionStorage.setItem(sessionKey, JSON.stringify(raw)); }
     catch { clearSession(); }
