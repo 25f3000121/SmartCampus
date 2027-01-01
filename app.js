@@ -581,11 +581,11 @@ function initSmartCampusNetworkBackground(){
   const darkQuery=window.matchMedia("(prefers-color-scheme: dark)");
   let width=0,height=0,dpr=1,raf=0,visible=!document.hidden,particles=[];
   const palette=()=>document.documentElement.dataset.theme==="light"
-    ? {node:"20,112,160",line:"20,135,185",strength:.72}
-    : {node:"0,205,235",line:"0,175,220",strength:.88};
+    ? {node:"0,125,185",line:"0,145,205",strength:1.18}
+    : {node:"0,220,250",line:"0,195,235",strength:1.12};
   const makeParticle=(initial=true)=>({x:Math.random()*width,y:initial?Math.random()*height:height+8,
-    vx:(Math.random()-.5)*.22,vy:-(Math.random()*.24+.08),size:Math.random()*1.35+.55,
-    alpha:Math.random()*.28+.18,phase:Math.random()*Math.PI*2,speed:Math.random()*.012+.004});
+    vx:(Math.random()-.5)*.22,vy:-(Math.random()*.24+.08),size:Math.random()*1.7+.8,
+    alpha:Math.random()*.38+.32,phase:Math.random()*Math.PI*2,speed:Math.random()*.012+.004});
   function resize(){
     const oldW=width||window.innerWidth,oldH=height||window.innerHeight;
     width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.7);
@@ -610,7 +610,7 @@ function initSmartCampusNetworkBackground(){
       for(let j=i+1;j<particles.length;j++){
         const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
         if(dist<maxDistance){
-          const a=(1-dist/maxDistance)*.19*colors.strength;
+          const a=(1-dist/maxDistance)*.34*colors.strength;
           ctx.strokeStyle=`rgba(${colors.line},${a})`;
           ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
         }
