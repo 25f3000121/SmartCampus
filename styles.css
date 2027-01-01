@@ -219,6 +219,31 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 @media(prefers-reduced-motion:reduce){.smartcampus-ambient{animation:none!important}.smartcampus-network-canvas{opacity:.72}}
 
 
+/* Visible motion overlay on the homepage hero image (kept below hero content). */
+.home-hero{position:relative;isolation:isolate;overflow:hidden}
+.home-hero::before{
+  content:"";position:absolute;inset:-35%;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,transparent 34%,rgba(0,225,255,.20) 48%,rgba(125,105,255,.13) 53%,transparent 66%),
+    repeating-linear-gradient(0deg,rgba(125,220,255,.10) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,rgba(125,220,255,.09) 0 1px,transparent 1px 34px);
+  opacity:.62;mix-blend-mode:screen;transform:translate3d(-8%,0,0) rotate(-8deg);
+  animation:smartcampus-hero-scan 12s ease-in-out infinite alternate;
+}
+@keyframes smartcampus-hero-scan{
+  0%{transform:translate3d(-12%,2%,0) rotate(-8deg);opacity:.32}
+  50%{opacity:.68}
+  100%{transform:translate3d(12%,-2%,0) rotate(-8deg);opacity:.48}
+}
+:root[data-theme="light"] .home-hero::before{
+  mix-blend-mode:screen;opacity:.42;
+  background:
+    linear-gradient(112deg,transparent 34%,rgba(0,205,235,.22) 48%,rgba(125,105,255,.12) 53%,transparent 66%),
+    repeating-linear-gradient(0deg,rgba(225,250,255,.22) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,rgba(225,250,255,.18) 0 1px,transparent 1px 34px);
+}
+@media(prefers-reduced-motion:reduce){.home-hero::before{animation:none!important;transform:none}}
+
 /* GSAP visual polish: restrained neon depth that follows the active theme. */
 :root{--motion-glow:rgba(0,205,255,.16)}
 :root[data-theme="light"]{--motion-glow:rgba(36,112,190,.10)}
