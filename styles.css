@@ -355,67 +355,39 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 
 
 
-/* Replace the technical grid with flowing aurora ribbons and soft light trails. */
-.smartcampus-network-canvas{display:none!important}
-.smartcampus-background::before{
-  inset:-38%;z-index:1;opacity:.82;mix-blend-mode:screen;
-  background:
-    linear-gradient(116deg,transparent 22%,rgba(0,225,255,0) 34%,rgba(0,225,255,.28) 43%,rgba(112,92,255,.24) 49%,rgba(0,225,255,0) 59%,transparent 72%),
-    linear-gradient(68deg,transparent 30%,rgba(50,145,255,0) 40%,rgba(40,170,255,.16) 48%,rgba(180,90,255,.13) 53%,transparent 66%);
-  filter:blur(18px);
-  animation:smartcampus-aurora-flow 19s ease-in-out infinite alternate;
-}
+
+
+/* Clean digital-network visual: fine connected nodes, no aurora or rainbow bands. */
+.smartcampus-background{background:transparent!important}
+.smartcampus-background::before{content:none!important;display:none!important}
 .smartcampus-background::after{
-  inset:-18%;z-index:0;opacity:.92;filter:blur(42px);
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(ellipse 34% 22% at 18% 35%,rgba(0,205,245,.30),transparent 100%),
-    radial-gradient(ellipse 32% 25% at 80% 68%,rgba(135,75,255,.27),transparent 100%),
-    radial-gradient(ellipse 28% 20% at 58% 12%,rgba(0,145,230,.20),transparent 100%);
-  animation:smartcampus-aurora-bloom 22s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 18% 24%,rgba(0,175,220,.075),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(30,115,195,.055),transparent 42%);
+  filter:none;animation:none!important;
 }
-@keyframes smartcampus-aurora-flow{
-  0%{transform:translate3d(-8%,3%,0) rotate(-13deg) scale(.94);background-position:0% 50%,100% 50%}
-  50%{opacity:.98}
-  100%{transform:translate3d(8%,-3%,0) rotate(-7deg) scale(1.08);background-position:100% 50%,0% 50%}
-}
-@keyframes smartcampus-aurora-bloom{
-  0%{transform:translate3d(-3%,2%,0) scale(.88)}
-  100%{transform:translate3d(4%,-3%,0) scale(1.16)}
-}
-/* Keep the homepage hero image cinematic, without any grid lines. */
+.smartcampus-network-canvas{display:block!important;z-index:1;opacity:.92}
+.smartcampus-ambient{display:none!important}
 .home-hero::before{
-  inset:-32%;opacity:.78;mix-blend-mode:screen;filter:blur(12px);
-  background:
-    linear-gradient(115deg,transparent 25%,rgba(0,225,255,0) 36%,rgba(0,225,255,.34) 47%,rgba(145,105,255,.27) 53%,transparent 68%),
-    radial-gradient(ellipse 35% 30% at 78% 42%,rgba(0,205,255,.30),transparent 100%),
-    radial-gradient(ellipse 28% 24% at 58% 75%,rgba(145,85,255,.22),transparent 100%);
-  animation:smartcampus-hero-aurora 14s ease-in-out infinite alternate;
+  inset:0;opacity:.32;mix-blend-mode:screen;filter:none;
+  background:radial-gradient(ellipse at 76% 38%,rgba(0,190,225,.12),transparent 48%);
+  animation:none!important;
 }
-@keyframes smartcampus-hero-aurora{
-  0%{transform:translate3d(-7%,2%,0) rotate(-9deg) scale(.96);opacity:.48}
-  100%{transform:translate3d(8%,-2%,0) rotate(-5deg) scale(1.08);opacity:.9}
-}
-:root[data-theme="light"] .smartcampus-background::before{
-  opacity:.88;mix-blend-mode:multiply;filter:blur(20px);
-  background:
-    linear-gradient(116deg,transparent 22%,rgba(0,145,195,0) 34%,rgba(0,145,195,.24) 43%,rgba(105,75,205,.20) 49%,rgba(0,145,195,0) 59%,transparent 72%),
-    linear-gradient(68deg,transparent 30%,rgba(50,125,205,0) 40%,rgba(40,145,215,.16) 48%,rgba(145,80,205,.12) 53%,transparent 66%);
+.home-hero::after{
+  background:radial-gradient(circle at 76% 30%,rgba(0,165,210,.08),transparent 42%);
+  opacity:.7;
 }
 :root[data-theme="light"] .smartcampus-background::after{
-  opacity:1;filter:blur(38px);
   background:
-    radial-gradient(ellipse 34% 22% at 18% 35%,rgba(0,145,195,.22),transparent 100%),
-    radial-gradient(ellipse 32% 25% at 80% 68%,rgba(115,75,205,.18),transparent 100%),
-    radial-gradient(ellipse 28% 20% at 58% 12%,rgba(0,125,200,.16),transparent 100%);
+    radial-gradient(ellipse at 18% 24%,rgba(0,130,175,.055),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(35,105,175,.04),transparent 42%);
 }
+:root[data-theme="light"] .smartcampus-network-canvas{opacity:.62}
 :root[data-theme="light"] .home-hero::before{
-  opacity:.82;mix-blend-mode:screen;filter:blur(10px);
-  background:
-    linear-gradient(115deg,transparent 25%,rgba(0,225,255,0) 36%,rgba(0,225,255,.38) 47%,rgba(165,135,255,.30) 53%,transparent 68%),
-    radial-gradient(ellipse 35% 30% at 78% 42%,rgba(0,205,255,.32),transparent 100%),
-    radial-gradient(ellipse 28% 24% at 58% 75%,rgba(165,105,255,.24),transparent 100%);
+  opacity:.28;mix-blend-mode:multiply;
+  background:radial-gradient(ellipse at 76% 38%,rgba(0,145,185,.09),transparent 48%);
 }
 @media(prefers-reduced-motion:reduce){
-  .smartcampus-background::before,.smartcampus-background::after,.home-hero::before{animation:none!important}
+  .smartcampus-background::after,.home-hero::before{animation:none!important}
 }
-
