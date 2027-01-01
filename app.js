@@ -580,9 +580,9 @@ function initSmartCampusNetworkBackground(){
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const darkQuery=window.matchMedia("(prefers-color-scheme: dark)");
   let width=0,height=0,dpr=1,raf=0,visible=!document.hidden,particles=[];
-  const palette=()=>document.documentElement.dataset.theme==="dark"
-    ? {node:"0,229,255",lineA:"0,229,255",lineB:"139,53,255",grid:"75,125,205",strength:1}
-    : {node:"35,105,190",lineA:"20,130,190",lineB:"105,75,190",grid:"70,105,160",strength:.58};
+  const palette=()=>document.documentElement.dataset.theme==="light"
+    ? {node:"20,112,160",line:"20,135,185",strength:.72}
+    : {node:"0,205,235",line:"0,175,220",strength:.88};
   const makeParticle=(initial=true)=>({x:Math.random()*width,y:initial?Math.random()*height:height+8,
     vx:(Math.random()-.5)*.22,vy:-(Math.random()*.24+.08),size:Math.random()*1.35+.55,
     alpha:Math.random()*.28+.18,phase:Math.random()*Math.PI*2,speed:Math.random()*.012+.004});
@@ -598,32 +598,26 @@ function initSmartCampusNetworkBackground(){
   function draw(){
     if(!ctx)return;
     ctx.clearRect(0,0,width,height);
-    const colors=palette(),grid=window.innerWidth<600?72:82;
-    ctx.lineWidth=.65;ctx.strokeStyle=`rgba(${colors.grid},${.045*colors.strength})`;ctx.beginPath();
-    for(let x=0;x<=width;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,height);}
-    for(let y=0;y<=height;y+=grid){ctx.moveTo(0,y);ctx.lineTo(width,y);}
-    ctx.stroke();
-    const maxDistance=window.innerWidth<600?94:132;
+    const colors=palette();
+    const maxDistance=window.innerWidth<600?108:148;
     for(let i=0;i<particles.length;i++){
       const p=particles[i];
       if(!reducedMotion.matches&&visible){
         p.x+=p.vx;p.y+=p.vy;p.phase+=p.speed;
         if(p.y<-12||p.x<-12||p.x>width+12){Object.assign(p,makeParticle(false));}
       }
-      const alpha=(.27+(.22*(Math.sin(p.phase)+1)/2))*colors.strength;
+      const alpha=(.34+(.34*(Math.sin(p.phase)+1)/2))*colors.strength;
       for(let j=i+1;j<particles.length;j++){
         const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
         if(dist<maxDistance){
-          const a=(1-dist/maxDistance)*.105*colors.strength;
-          const grad=ctx.createLinearGradient(p.x,p.y,q.x,q.y);
-          grad.addColorStop(0,`rgba(${colors.lineA},${a})`);
-          grad.addColorStop(1,`rgba(${colors.lineB},${a*.75})`);
-          ctx.strokeStyle=grad;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+          const a=(1-dist/maxDistance)*.19*colors.strength;
+          ctx.strokeStyle=`rgba(${colors.line},${a})`;
+          ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
         }
       }
       ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-      ctx.fillStyle=`rgba(${colors.node},${alpha})`;ctx.shadowBlur=5*colors.strength;
-      ctx.shadowColor=colors.strength===1?"#00e5ff":"#367fc0";ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=`rgba(${colors.node},${alpha})`;ctx.shadowBlur=7*colors.strength;
+      ctx.shadowColor=colors.strength>.8?"#00cdeB":"#287fa8";ctx.fill();ctx.shadowBlur=0;
     }
   }
   function loop(){if(!visible)return;draw();raf=requestAnimationFrame(loop);}
