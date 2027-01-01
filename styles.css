@@ -631,3 +631,10 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 :root[data-theme="light"] .smartcampus-cursor-glow{mix-blend-mode:multiply;border-color:rgba(0,115,165,.62);box-shadow:0 0 15px rgba(0,135,185,.2)}
 @media(hover:none),(pointer:coarse){.smartcampus-cursor-glow{display:none!important}.sidebar-link,.role-card,.menu-card{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.smartcampus-cursor-glow{display:none!important}.sidebar-link,.role-card,.menu-card{transform:none!important;transition:none!important}.operation-motion-mark{animation:none!important}.sc-motion-enter{animation:none!important}}
+
+.sc-motion-enter--student{animation-name:sc-enter-student}
+.sc-motion-enter--admin{animation-name:sc-enter-admin}
+.sc-motion-enter--super{animation-name:sc-enter-super}
+@keyframes sc-enter-student{from{opacity:0;transform:translateY(24px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes sc-enter-admin{from{opacity:0;transform:translateX(-28px);filter:blur(4px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
+@keyframes sc-enter-super{from{opacity:0;transform:scale(.94) rotate(1.5deg);filter:blur(5px)}to{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
