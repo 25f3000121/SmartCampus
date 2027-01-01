@@ -252,8 +252,8 @@ function layout(content, subtitle="") {
   const logged = state.user;
   return `<div class="topbar"><div class="container topbar-inner"><div class="brand"><img class="brand-logo" src="SmartCampusLOGO.png" alt="Smart Campus logo"><div class="brand-copy">SmartCampus<small>${logged ? esc(state.customer?.name || "") + (state.user?.role === "SUPER_ADMIN" && state.customer?.id ? ` • Customer ID ${esc(state.customer.id)}` : "") : "Complaint & Service Management System"}</small></div></div><div class="nav-actions">${logged ? htmlButton("Logout","logout","btn-secondary") : ""}</div></div></div>${content}`;
 }
-function authView(){const roles=[["student","Student"],["org","Organization Admin"],["super","Super Admin"]],cards=roles.map(r=>'<button type="button" class="role-card" data-action="choose-role:'+r[0]+'"><strong>'+r[1]+'</strong><span>Continue →</span></button>').join(""),picker=state.rolePickerOpen?'<section class="role-section"><h2>Choose your portal</h2><div class="role-grid">'+cards+'</div></section>':"",faq='<section class="faq-section"><h2>Frequently asked questions</h2><details><summary>How do I sign in?</summary><p>Enter your email and verify the one-time code.</p></details><details><summary>How can a new student join?</summary><p>Verify your email, then use an organization code or portal access request.</p></details>';return layout('<main class="home-page"><section class="home-hero"><div><img class="hero-logo" src="SmartCampusLOGO.png" alt="SmartCampus"><h1>Campus services, made simpler.</h1><p>One secure place for student requests, campus support and administration.</p><button class="btn btn-primary btn-large" type="button" data-action="show-login-roles">Login</button></div><div class="hero-visual"><strong>One connected campus</strong><p>Complaints · Applications · Notices · Services</p></div></section>'+picker+(state.loginMode?authCard():"")+faq+'</main>');}
-function authCard(){const names={student:"Student",org:"Organization Admin",super:"Super Admin",};return '<section class="card auth-card email-auth-card"><h2>'+esc(names[state.loginMode]||"Login")+' Portal</h2><p>Sign in with your verified email address.</p><form id="emailLoginForm" class="form-grid"><div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="email" required></div><button class="btn btn-primary" type="submit">Send one-time code</button>'+(state.loginMode==="student"?'<button type="button" class="btn btn-ghost" data-action="student-register">New Student? Register Here</button>':"")+(state.loginMode==="super"?'<button type="button" class="btn btn-ghost" data-action="first-setup">First-time Customer + Super Admin Setup</button>':"")+'<button type="button" class="btn btn-ghost" data-action="hide-login-roles">Back</button></form></section>';}
+function authView(){const roles=[["student","Student"],["org","Organization Admin"],["super","Super Admin"]],cards=roles.map(r=>'<button type="button" class="role-card role-card--'+r[0]+'" data-action="choose-role:'+r[0]+'"><span class="role-card-orbit" aria-hidden="true"></span><strong>'+r[1]+'</strong><span>Continue →</span></button>').join(""),picker=state.rolePickerOpen?'<section class="role-section"><h2>Choose your portal</h2><div class="role-grid">'+cards+'</div></section>':"",faq='<section class="faq-section"><h2>Frequently asked questions</h2><details><summary>How do I sign in?</summary><p>Enter your email and verify the one-time code.</p></details><details><summary>How can a new student join?</summary><p>Verify your email, then use an organization code or portal access request.</p></details>';return layout('<main class="home-page"><section class="home-hero"><div><img class="hero-logo" src="SmartCampusLOGO.png" alt="SmartCampus"><h1>Campus services, made simpler.</h1><p>One secure place for student requests, campus support and administration.</p><button class="btn btn-primary btn-large" type="button" data-action="show-login-roles">Login</button></div><div class="hero-visual"><strong>One connected campus</strong><p>Complaints · Applications · Notices · Services</p></div></section>'+picker+(state.loginMode?authCard():"")+faq+'</main>');}
+function authCard(){const names={student:"Student",org:"Organization Admin",super:"Super Admin",};return '<section class="card auth-card email-auth-card role-auth-card role-auth-card--'+esc(state.loginMode||"student")+'"><span class="role-auth-accent" aria-hidden="true"></span><h2>'+esc(names[state.loginMode]||"Login")+' Portal</h2><p>Sign in with your verified email address.</p><form id="emailLoginForm" class="form-grid"><div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="email" required></div><button class="btn btn-primary" type="submit">Send one-time code</button>'+(state.loginMode==="student"?'<button type="button" class="btn btn-ghost" data-action="student-register">New Student? Register Here</button>':"")+(state.loginMode==="super"?'<button type="button" class="btn btn-ghost" data-action="first-setup">First-time Customer + Super Admin Setup</button>':"")+'<button type="button" class="btn btn-ghost" data-action="hide-login-roles">Back</button></form></section>';}
 
 function organizationLoginForm() {
   return `<form id="orgLoginForm" class="form-grid"><div class="form-grid two"><div class="field"><label>Customer</label><select id="loginCustomer"><option value="">Loading...</option></select></div><div class="field"><label>Organization</label><select id="loginOrg"><option value="">Select customer first</option></select></div></div><div class="field"><label>Username</label><input id="loginUser" autocomplete="username" required></div><div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">LOGIN</button><button class="btn btn-ghost" type="button" data-action="register">New Student? Register Here</button></form>`;
@@ -264,6 +264,7 @@ function superLoginForm() {
 
 async function render() {
   readSession();
+  window.smartCampusCurrentRole=state.user?.role||"";
   if (state.user && REAL_MODE) {
     try { const r = await call("get_me"); state.user = r.user; state.customer = r.customer; state.organization = r.organization; state.userEmail = r.user.email || state.userEmail; const raw = JSON.parse(sessionStorage.getItem(sessionKey)); raw.user = r.user; raw.customer = r.customer; raw.organization = r.organization; sessionStorage.setItem(sessionKey, JSON.stringify(raw)); }
     catch { clearSession(); }
@@ -558,8 +559,8 @@ function mountDashboardWorkspace(){
   if(header)header.remove();if(stats)stats.remove();menu.replaceWith(shell);
   if(localStorage.getItem("smartcampus.sidebar")==="collapsed")shell.classList.add("collapsed");
 }
-function modal(content){const panel=document.getElementById("operationPanel");if(state.user&&panel){panel.innerHTML='<div class="operation-toolbar"><span>Selected operation</span><button type="button" class="icon-button" data-action="close-modal" aria-label="Close operation">×</button></div><div class="operation-content">'+content+'</div>';panel.classList.add("has-operation");return;}const d=document.getElementById("modal");document.getElementById("modalContent").innerHTML=content;d.showModal();}
-function closeModal(){const panel=document.getElementById("operationPanel");if(state.user&&panel){panel.innerHTML=state.workspaceHomeHtml||'<div class="workspace-welcome"><h2>Workspace</h2></div>';panel.classList.remove("has-operation");return;}const d=document.getElementById("modal");if(d.open)d.close();}
+function modal(content){const panel=document.getElementById("operationPanel");if(state.user&&panel){const raw=String(content),h=raw.indexOf("<h2"),start=raw.indexOf(">",h)+1,end=raw.indexOf("</h2>",start);const heading=(h>=0&&start>0&&end>start?raw.slice(start,end):"operation").replace(/<[^>]+>/g,"");const operation=heading.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"operation";panel.dataset.operation=operation;panel.innerHTML='<div class="operation-toolbar"><span>Selected operation</span><button type="button" class="icon-button" data-action="close-modal" aria-label="Close operation">×</button></div><div class="operation-content">'+content+'</div>';panel.classList.add("has-operation");return;}const d=document.getElementById("modal");document.getElementById("modalContent").innerHTML=content;d.showModal();}
+function closeModal(){const panel=document.getElementById("operationPanel");if(state.user&&panel){panel.innerHTML=state.workspaceHomeHtml||'<div class="workspace-welcome"><h2>Workspace</h2></div>';delete panel.dataset.operation;panel.classList.remove("has-operation");return;}const d=document.getElementById("modal");if(d.open)d.close();}
 
 
 function createJoinCodeModal(){const code=Array.from(crypto.getRandomValues(new Uint8Array(5))).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();state.generatedJoinCode=code;modal('<h2>Create student join code</h2><p>Share this code privately with students. Each code is tied to your organization and requires admin approval after a student requests access.</p><div class="field"><label>Organization join code</label><input id="mJoinAdminCode" value="'+code+'" readonly></div><div class="field"><label>Maximum uses (optional)</label><input id="mJoinMaxUses" type="number" min="1" placeholder="Unlimited"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="save-join-code">Create and share</button></div>');}
@@ -580,12 +581,12 @@ function initSmartCampusNetworkBackground(){
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const darkQuery=window.matchMedia("(prefers-color-scheme: dark)");
   let width=0,height=0,dpr=1,raf=0,visible=!document.hidden,particles=[];
-  const palette=()=>document.documentElement.dataset.theme==="dark"
-    ? {node:"0,229,255",lineA:"0,229,255",lineB:"139,53,255",grid:"75,125,205",strength:1}
-    : {node:"35,105,190",lineA:"20,130,190",lineB:"105,75,190",grid:"70,105,160",strength:.58};
+  const palette=()=>document.documentElement.dataset.theme==="light"
+    ? {node:"0,125,185",line:"0,145,205",strength:1.18}
+    : {node:"0,220,250",line:"0,195,235",strength:1.12};
   const makeParticle=(initial=true)=>({x:Math.random()*width,y:initial?Math.random()*height:height+8,
-    vx:(Math.random()-.5)*.22,vy:-(Math.random()*.24+.08),size:Math.random()*1.35+.55,
-    alpha:Math.random()*.28+.18,phase:Math.random()*Math.PI*2,speed:Math.random()*.012+.004});
+    vx:(Math.random()-.5)*.22,vy:-(Math.random()*.24+.08),size:Math.random()*1.7+.8,
+    alpha:Math.random()*.38+.32,phase:Math.random()*Math.PI*2,speed:Math.random()*.012+.004});
   function resize(){
     const oldW=width||window.innerWidth,oldH=height||window.innerHeight;
     width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.7);
@@ -598,32 +599,26 @@ function initSmartCampusNetworkBackground(){
   function draw(){
     if(!ctx)return;
     ctx.clearRect(0,0,width,height);
-    const colors=palette(),grid=window.innerWidth<600?72:82;
-    ctx.lineWidth=.65;ctx.strokeStyle=`rgba(${colors.grid},${.045*colors.strength})`;ctx.beginPath();
-    for(let x=0;x<=width;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,height);}
-    for(let y=0;y<=height;y+=grid){ctx.moveTo(0,y);ctx.lineTo(width,y);}
-    ctx.stroke();
-    const maxDistance=window.innerWidth<600?94:132;
+    const colors=palette();
+    const maxDistance=window.innerWidth<600?108:148;
     for(let i=0;i<particles.length;i++){
       const p=particles[i];
       if(!reducedMotion.matches&&visible){
         p.x+=p.vx;p.y+=p.vy;p.phase+=p.speed;
         if(p.y<-12||p.x<-12||p.x>width+12){Object.assign(p,makeParticle(false));}
       }
-      const alpha=(.27+(.22*(Math.sin(p.phase)+1)/2))*colors.strength;
+      const alpha=(.34+(.34*(Math.sin(p.phase)+1)/2))*colors.strength;
       for(let j=i+1;j<particles.length;j++){
         const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
         if(dist<maxDistance){
-          const a=(1-dist/maxDistance)*.105*colors.strength;
-          const grad=ctx.createLinearGradient(p.x,p.y,q.x,q.y);
-          grad.addColorStop(0,`rgba(${colors.lineA},${a})`);
-          grad.addColorStop(1,`rgba(${colors.lineB},${a*.75})`);
-          ctx.strokeStyle=grad;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+          const a=(1-dist/maxDistance)*.34*colors.strength;
+          ctx.strokeStyle=`rgba(${colors.line},${a})`;
+          ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
         }
       }
       ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-      ctx.fillStyle=`rgba(${colors.node},${alpha})`;ctx.shadowBlur=5*colors.strength;
-      ctx.shadowColor=colors.strength===1?"#00e5ff":"#367fc0";ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=`rgba(${colors.node},${alpha})`;ctx.shadowBlur=7*colors.strength;
+      ctx.shadowColor=colors.strength>.8?"#00cdeB":"#287fa8";ctx.fill();ctx.shadowBlur=0;
     }
   }
   function loop(){if(!visible)return;draw();raf=requestAnimationFrame(loop);}
@@ -638,7 +633,193 @@ function initSmartCampusNetworkBackground(){
   new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
 
+
+
+/* Role-aware page, operation and pointer motion. This layer is visual-only. */
+function initSmartCampusExperienceMotion(){
+  if(window.__smartCampusExperienceMotionReady)return;
+  window.__smartCampusExperienceMotionReady=true;
+  const app=document.getElementById("app");
+  if(!app)return;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer=window.matchMedia("(hover: hover) and (pointer: fine)");
+  const roleClasses={STUDENT:"student",ORG_ADMIN:"org-admin",SUPER_ADMIN:"super-admin"};
+  const operationMotion={
+    "my-profile":"profile","profile":"profile","register-complaint":"complaint","my-complaints":"complaint",
+    "online-application":"application","my-applications":"application","service-request":"service",
+    "my-service-requests":"service","student-admin-message":"message","student-messages":"message",
+    "digital-notice-board":"notice","notifications":"notification","student-notices":"notice",
+    "manage-complaints":"complaint","complaints":"complaint","manage-applications":"application",
+    "applications":"application","manage-requests":"service","service-requests":"service",
+    "publish-notice":"notice","open-messages":"message","student-messages":"message",
+    "notifications":"notification","my-profile":"profile"
+  };
+  function animateIn(el,kind){
+    if(!el||reduced.matches)return;
+    const role=app.dataset.portalRole||"guest";
+    if(window.gsap){
+      let from=kind==="operation"?{autoAlpha:0,y:18,scale:.99,filter:"blur(5px)"}:{autoAlpha:0,y:14,filter:"blur(4px)"};
+      if(kind==="page"&&el.classList.contains("dashboard-header")){
+        from=role==="student"?{autoAlpha:0,y:26,filter:"blur(5px)"}:role==="org-admin"?{autoAlpha:0,x:-30,filter:"blur(4px)"}:role==="super-admin"?{autoAlpha:0,scale:.94,rotation:1.5,filter:"blur(5px)"}:{autoAlpha:0,y:14};
+      }
+      window.gsap.fromTo(el,from,{autoAlpha:1,x:0,y:0,scale:1,rotation:0,filter:"blur(0px)",duration:.76,ease:"power3.out",clearProps:"filter"});
+    }else{
+      el.classList.remove("sc-motion-enter");
+      el.classList.toggle("sc-motion-enter--student",role==="student"&&el.classList.contains("dashboard-header"));
+      el.classList.toggle("sc-motion-enter--admin",role==="org-admin"&&el.classList.contains("dashboard-header"));
+      el.classList.toggle("sc-motion-enter--super",role==="super-admin"&&el.classList.contains("dashboard-header"));
+      void el.offsetWidth;
+      el.classList.add("sc-motion-enter");
+    }
+  }
+  function decorate(){
+    const role=String(window.smartCampusCurrentRole||"").toUpperCase();
+    app.dataset.portalRole=roleClasses[role]||"guest";
+    const picker=app.querySelector(".role-grid");
+    if(picker)picker.querySelectorAll(".role-card").forEach((card,i)=>{
+      card.dataset.roleMotion=["student","org-admin","super-admin"][i]||"student";
+    });
+    app.querySelectorAll(".dashboard-header,.stats,.workspace-sidebar,.workspace-welcome").forEach((el,i)=>{
+      if(el.dataset.scEntrance)return;
+      el.dataset.scEntrance="1";
+      animateIn(el,"page");
+    });
+    const panel=app.querySelector("#operationPanel");
+    if(panel&&panel.classList.contains("has-operation")&&panel.dataset.scAnimated!==panel.dataset.operation){
+      panel.dataset.scAnimated=panel.dataset.operation||"operation";
+      const key=panel.dataset.operation||"operation";
+      const family=Object.keys(operationMotion).find(k=>key.includes(k));
+      panel.dataset.operationMotion=family?operationMotion[family]:"general";
+      animateIn(panel.querySelector(".operation-content")||panel,"operation");
+      const icon=document.createElement("span");
+      icon.className="operation-motion-mark";
+      icon.setAttribute("aria-hidden","true");
+      icon.textContent=({profile:"◉",complaint:"✳",application:"▤",service:"⌁",message:"✉",notice:"▧",notification:"♧"})[panel.dataset.operationMotion]||"✦";
+      panel.querySelector(".operation-toolbar")?.prepend(icon);
+    }
+    app.querySelectorAll(".menu-card").forEach((el,i)=>{
+      if(el.dataset.scCard)return;
+      el.dataset.scCard="1";
+      if(!reduced.matches&&window.gsap)window.gsap.fromTo(el,{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.55,delay:Math.min(i,7)*.045,ease:"power2.out"});
+    });
+  }
+  const roleObserver=new MutationObserver(decorate);
+  roleObserver.observe(app,{childList:true,subtree:true});
+  decorate();
+
+  if(!finePointer.matches||reduced.matches)return;
+  const cursor=document.createElement("span");
+  cursor.className="smartcampus-cursor-glow";
+  cursor.setAttribute("aria-hidden","true");
+  document.body.appendChild(cursor);
+  let pointerX=-100,pointerY=-100,frame=0;
+  function move(event){
+    pointerX=event.clientX;pointerY=event.clientY;
+    if(!frame)frame=requestAnimationFrame(()=>{
+      cursor.style.transform="translate3d("+(pointerX-16)+"px,"+(pointerY-16)+"px,0)";
+      cursor.classList.add("is-visible");
+      frame=0;
+    });
+    const targets=app.querySelectorAll(".sidebar-link,.role-card,.menu-card");
+    targets.forEach(el=>{
+      const rect=el.getBoundingClientRect();
+      const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+      const dx=pointerX-cx,dy=pointerY-cy;
+      const distance=Math.hypot(dx,dy),reach=el.classList.contains("sidebar-link")?115:145;
+      const proximity=Math.max(0,1-distance/reach);
+      el.style.setProperty("--pointer-proximity",proximity.toFixed(3));
+      if(el.classList.contains("sidebar-link")){
+        el.style.setProperty("--pointer-x",(dx*.035*proximity).toFixed(2)+"px");
+        el.style.setProperty("--pointer-y",(dy*.035*proximity).toFixed(2)+"px");
+      }
+    });
+  }
+  document.addEventListener("pointermove",move,{passive:true});
+  document.addEventListener("pointerleave",()=>cursor.classList.remove("is-visible"));
+  document.addEventListener("pointerdown",()=>cursor.classList.add("is-pressed"));
+  document.addEventListener("pointerup",()=>cursor.classList.remove("is-pressed"));
+}
+
+/* GSAP futuristic motion layer.
+   Progressive enhancement: the app remains fully usable if GSAP/CDN is unavailable. */
+function initSmartCampusGsapMotion(){
+  if(!window.gsap || window.__smartCampusGsapReady) return;
+  window.__smartCampusGsapReady=true;
+  const gsap=window.gsap;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  if(gsap.registerPlugin && window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+  if(reduced.matches) return;
+
+  const animated=new WeakSet();
+  let scanFrame=0;
+  const selectors=[
+    ".home-hero", ".home-hero > div", ".hero-visual", ".hero-logo",
+    ".role-section", ".role-card", ".faq-section", ".faq-section details",
+    ".auth-card", ".email-auth-card", ".dashboard-header", ".stats .stat",
+    ".menu-grid .menu-card", ".workspace-welcome", ".workspace-sidebar",
+    ".workspace-main", ".operation-panel", ".operation-content", ".notice-card",
+    ".page > .container > .section"
+  ].join(",");
+
+  function animateContent(){
+    scanFrame=0;
+    const root=document.getElementById("app");
+    if(!root)return;
+    root.querySelectorAll(selectors).forEach((el,index)=>{
+      if(animated.has(el) || el.closest("dialog:not([open])"))return;
+      animated.add(el);
+      const isHero=el.classList.contains("home-hero");
+      gsap.fromTo(el,
+        {autoAlpha:0,y:isHero?26:18,filter:"blur(6px)"},
+        {autoAlpha:1,y:0,filter:"blur(0px)",duration:isHero?1.05:.72,
+         ease:"power3.out",delay:Math.min(index%6,5)*.075,clearProps:"filter"});
+    });
+
+    root.querySelectorAll(".hero-visual").forEach(el=>{
+      if(el.dataset.gsapFloatReady)return;
+      el.dataset.gsapFloatReady="true";
+      gsap.to(el,{y:-10,duration:2.8,repeat:-1,yoyo:true,ease:"sine.inOut"});
+      gsap.to(el,{boxShadow:"0 0 34px rgba(0,210,255,.22)",duration:2.1,repeat:-1,yoyo:true,ease:"sine.inOut"});
+    });
+    root.querySelectorAll(".hero-logo").forEach(el=>{
+      if(el.dataset.gsapLogoReady)return;
+      el.dataset.gsapLogoReady="true";
+      gsap.fromTo(el,{scale:.88,rotation:-5},{scale:1,rotation:0,duration:1.1,ease:"back.out(1.7)"});
+    });
+    root.querySelectorAll(".btn,.sidebar-link,.tab,.notification-bell,.role-card").forEach(el=>{
+      if(el.dataset.gsapHoverReady)return;
+      el.dataset.gsapHoverReady="true";
+      el.addEventListener("pointerenter",()=>gsap.to(el,{y:-4,scale:1.025,duration:.22,ease:"power2.out",overwrite:true}));
+      el.addEventListener("pointerleave",()=>gsap.to(el,{y:0,scale:1,duration:.26,ease:"power2.out",overwrite:true}));
+    });
+  }
+  function scheduleScan(){if(!scanFrame)scanFrame=requestAnimationFrame(animateContent);}
+  const app=document.getElementById("app");
+  if(app){
+    new MutationObserver(scheduleScan).observe(app,{childList:true,subtree:true});
+    scheduleScan();
+  }
+  const modalContent=document.getElementById("modalContent");
+  if(modalContent)new MutationObserver(scheduleScan).observe(modalContent,{childList:true,subtree:true});
+  if(window.ScrollTrigger){
+    gsap.utils.toArray("#app .role-section,#app .faq-section,#app .page .section").forEach(el=>{
+      if(animated.has(el))return;
+      gsap.fromTo(el,{y:24,autoAlpha:0},{y:0,autoAlpha:1,duration:.8,ease:"power2.out",
+        scrollTrigger:{trigger:el,start:"top 90%",once:true}});
+    });
+  }
+  reduced.addEventListener?.("change",event=>{
+    if(event.matches){
+      gsap.globalTimeline.clear();
+      if(window.ScrollTrigger)window.ScrollTrigger.getAll().forEach(t=>t.kill());
+    }
+  });
+}
+
 (async()=>{
   initSmartCampusNetworkBackground();
   await render();
+  window.smartCampusCurrentRole=state.user?.role||"";
+  initSmartCampusGsapMotion();
+  initSmartCampusExperienceMotion();
 })();

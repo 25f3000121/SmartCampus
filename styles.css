@@ -217,3 +217,424 @@ body{background:var(--page);color:var(--ink)}.card,.modal-card,.role-card,.faq-g
 :root[data-theme="light"] .smartcampus-ambient-purple{background:radial-gradient(circle,rgba(115,95,190,.075),transparent 72%)}
 @media(max-width:600px){.smartcampus-ambient{filter:blur(78px)}.smartcampus-ambient-cyan{width:78vw;height:78vw}.smartcampus-ambient-purple{width:82vw;height:82vw}}
 @media(prefers-reduced-motion:reduce){.smartcampus-ambient{animation:none!important}.smartcampus-network-canvas{opacity:.72}}
+
+
+/* Visible motion overlay on the homepage hero image (kept below hero content). */
+.home-hero{position:relative;isolation:isolate;overflow:hidden}
+.home-hero::before{
+  content:"";position:absolute;inset:-35%;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(112deg,transparent 34%,rgba(0,225,255,.20) 48%,rgba(125,105,255,.13) 53%,transparent 66%),
+    repeating-linear-gradient(0deg,rgba(125,220,255,.10) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,rgba(125,220,255,.09) 0 1px,transparent 1px 34px);
+  opacity:.62;mix-blend-mode:screen;transform:translate3d(-8%,0,0) rotate(-8deg);
+  animation:smartcampus-hero-scan 12s ease-in-out infinite alternate;
+}
+@keyframes smartcampus-hero-scan{
+  0%{transform:translate3d(-12%,2%,0) rotate(-8deg);opacity:.32}
+  50%{opacity:.68}
+  100%{transform:translate3d(12%,-2%,0) rotate(-8deg);opacity:.48}
+}
+:root[data-theme="light"] .home-hero::before{
+  mix-blend-mode:screen;opacity:.42;
+  background:
+    linear-gradient(112deg,transparent 34%,rgba(0,205,235,.22) 48%,rgba(125,105,255,.12) 53%,transparent 66%),
+    repeating-linear-gradient(0deg,rgba(225,250,255,.22) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,rgba(225,250,255,.18) 0 1px,transparent 1px 34px);
+}
+@media(prefers-reduced-motion:reduce){.home-hero::before{animation:none!important;transform:none}}
+
+/* GSAP visual polish: restrained neon depth that follows the active theme. */
+:root{--motion-glow:rgba(0,205,255,.16)}
+:root[data-theme="light"]{--motion-glow:rgba(36,112,190,.10)}
+:root[data-theme="dark"]{--motion-glow:rgba(0,229,255,.18)}
+.home-hero,.hero-card,.role-card,.card,.stat,.workspace-sidebar,.workspace-main,.auth-card,.email-auth-card{
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+}
+.home-hero{isolation:isolate}
+.home-hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 76% 30%,var(--motion-glow),transparent 38%);
+  opacity:.8;
+}
+.home-hero>*{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* Bold futuristic campus motion: large light fields and sweeping network grid. */
+.smartcampus-background::before{
+  content:"";position:absolute;inset:-28%;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(118deg,transparent 28%,rgba(0,225,255,.20) 43%,rgba(95,105,255,.17) 50%,transparent 66%),
+    repeating-linear-gradient(0deg,rgba(85,205,255,.13) 0 1px,transparent 1px 54px),
+    repeating-linear-gradient(90deg,rgba(85,205,255,.13) 0 1px,transparent 1px 54px);
+  opacity:.72;mix-blend-mode:screen;
+  animation:smartcampus-network-sweep 17s ease-in-out infinite alternate;
+}
+.smartcampus-background::after{
+  content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(0,205,255,.23),transparent 26%),
+    radial-gradient(ellipse at 82% 70%,rgba(135,75,255,.22),transparent 30%),
+    radial-gradient(ellipse at 58% 12%,rgba(0,135,220,.13),transparent 24%);
+  filter:blur(34px);opacity:.9;
+  animation:smartcampus-orb-drift 20s ease-in-out infinite alternate;
+}
+.smartcampus-network-canvas{z-index:2}
+.smartcampus-ambient{z-index:1;filter:blur(82px)}
+.smartcampus-ambient-cyan{width:min(66vw,850px);height:min(66vw,850px);background:radial-gradient(circle,rgba(0,205,240,.23),transparent 70%)}
+.smartcampus-ambient-purple{width:min(70vw,920px);height:min(70vw,920px);background:radial-gradient(circle,rgba(135,85,245,.21),transparent 72%)}
+@keyframes smartcampus-network-sweep{
+  0%{transform:translate3d(-10%,-3%,0) rotate(-7deg);opacity:.40}
+  50%{opacity:.82}
+  100%{transform:translate3d(10%,4%,0) rotate(-7deg);opacity:.62}
+}
+@keyframes smartcampus-orb-drift{
+  0%{transform:translate3d(-4%,2%,0) scale(.88)}
+  100%{transform:translate3d(5%,-4%,0) scale(1.14)}
+}
+:root[data-theme="light"] .smartcampus-background::before{
+  opacity:.42;mix-blend-mode:multiply;
+  background:
+    linear-gradient(118deg,transparent 28%,rgba(0,155,205,.16) 43%,rgba(105,95,210,.12) 50%,transparent 66%),
+    repeating-linear-gradient(0deg,rgba(35,115,175,.12) 0 1px,transparent 1px 54px),
+    repeating-linear-gradient(90deg,rgba(35,115,175,.12) 0 1px,transparent 1px 54px);
+}
+:root[data-theme="light"] .smartcampus-background::after{
+  opacity:.65;
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(0,165,210,.16),transparent 26%),
+    radial-gradient(ellipse at 82% 70%,rgba(125,85,215,.13),transparent 30%),
+    radial-gradient(ellipse at 58% 12%,rgba(0,135,220,.10),transparent 24%);
+}
+@media(max-width:600px){
+  .smartcampus-background::before{background-size:auto,42px 42px,42px 42px}
+  .smartcampus-ambient{filter:blur(62px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .smartcampus-background::before,.smartcampus-background::after{animation:none!important}
+}
+
+
+
+/* Light theme tuning: retain vivid cyan/violet motion on bright surfaces. */
+:root[data-theme="light"] .smartcampus-background::before{
+  opacity:.86;mix-blend-mode:multiply;
+  background:
+    linear-gradient(118deg,transparent 25%,rgba(0,145,195,.30) 42%,rgba(100,70,195,.24) 51%,transparent 68%),
+    repeating-linear-gradient(0deg,rgba(20,105,165,.24) 0 1.5px,transparent 1.5px 54px),
+    repeating-linear-gradient(90deg,rgba(20,105,165,.24) 0 1.5px,transparent 1.5px 54px);
+}
+:root[data-theme="light"] .smartcampus-background::after{
+  opacity:1;filter:blur(28px);
+  background:
+    radial-gradient(ellipse at 18% 28%,rgba(0,165,215,.25),transparent 28%),
+    radial-gradient(ellipse at 82% 70%,rgba(125,75,220,.22),transparent 32%),
+    radial-gradient(ellipse at 58% 12%,rgba(0,125,205,.18),transparent 25%);
+}
+:root[data-theme="light"] .smartcampus-ambient{
+  mix-blend-mode:multiply;filter:blur(88px);
+}
+:root[data-theme="light"] .smartcampus-ambient-cyan{
+  background:radial-gradient(circle,rgba(0,155,205,.24),transparent 70%);
+}
+:root[data-theme="light"] .smartcampus-ambient-purple{
+  background:radial-gradient(circle,rgba(115,75,205,.20),transparent 72%);
+}
+:root[data-theme="light"] .home-hero::before{
+  opacity:.72;mix-blend-mode:screen;
+  background:
+    linear-gradient(112deg,transparent 28%,rgba(0,225,255,.32) 46%,rgba(155,125,255,.24) 54%,transparent 70%),
+    repeating-linear-gradient(0deg,rgba(225,250,255,.34) 0 1.5px,transparent 1.5px 30px),
+    repeating-linear-gradient(90deg,rgba(225,250,255,.30) 0 1.5px,transparent 1.5px 30px);
+}
+:root[data-theme="light"]{--motion-glow:rgba(20,125,195,.20)}
+
+
+
+
+
+/* Clean digital-network visual: fine connected nodes, no aurora or rainbow bands. */
+.smartcampus-background{background:transparent!important}
+.smartcampus-background::before{content:none!important;display:none!important}
+.smartcampus-background::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(0,175,220,.075),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(30,115,195,.055),transparent 42%);
+  filter:none;animation:none!important;
+}
+.smartcampus-network-canvas{display:block!important;z-index:1;opacity:.92}
+.smartcampus-ambient{display:none!important}
+.home-hero::before{
+  inset:0;opacity:.32;mix-blend-mode:screen;filter:none;
+  background:radial-gradient(ellipse at 76% 38%,rgba(0,190,225,.12),transparent 48%);
+  animation:none!important;
+}
+.home-hero::after{
+  background:radial-gradient(circle at 76% 30%,rgba(0,165,210,.08),transparent 42%);
+  opacity:.7;
+}
+:root[data-theme="light"] .smartcampus-background::after{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(0,130,175,.055),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(35,105,175,.04),transparent 42%);
+}
+:root[data-theme="light"] .smartcampus-network-canvas{opacity:.62}
+:root[data-theme="light"] .home-hero::before{
+  opacity:.28;mix-blend-mode:multiply;
+  background:radial-gradient(ellipse at 76% 38%,rgba(0,145,185,.09),transparent 48%);
+}
+@media(prefers-reduced-motion:reduce){
+  .smartcampus-background::after,.home-hero::before{animation:none!important}
+}
+
+/* Homepage image clarity + stronger, still restrained network motion in Light mode. */
+.home-hero{
+  background-image:
+    linear-gradient(110deg,rgba(12,25,49,.78),rgba(27,57,115,.64)),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85');
+  background-position:center;
+  background-size:cover;
+}
+:root[data-theme="light"] .home-hero{
+  background-image:
+    linear-gradient(110deg,rgba(12,25,49,.74),rgba(27,57,115,.58)),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85');
+}
+.smartcampus-network-canvas{opacity:1!important}
+:root[data-theme="light"] .smartcampus-network-canvas{opacity:1!important}
+:root[data-theme="light"] .smartcampus-background::after{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(0,145,195,.14),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(35,105,175,.11),transparent 42%);
+}
+:root[data-theme="light"] .home-hero::before{
+  opacity:.62;mix-blend-mode:screen;filter:none;
+  background:
+    radial-gradient(ellipse at 18% 30%,rgba(0,225,245,.22),transparent 38%),
+    radial-gradient(ellipse at 78% 68%,rgba(0,175,225,.20),transparent 42%),
+    linear-gradient(112deg,transparent 32%,rgba(0,190,225,.26) 48%,transparent 66%);
+  animation:smartcampus-hero-scan 12s ease-in-out infinite alternate!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-hero::before{animation:none!important}
+}
+
+
+
+/* Final homepage balance: show the campus photograph clearly and boost network glow. */
+.home-hero{
+  background-image:
+    linear-gradient(110deg,rgba(8,20,42,.40),rgba(20,48,92,.28)),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85') !important;
+  background-position:center;
+  background-size:cover;
+}
+:root[data-theme="light"] .home-hero{
+  background-image:
+    linear-gradient(110deg,rgba(8,20,42,.38),rgba(20,48,92,.24)),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85') !important;
+}
+.home-hero > *{text-shadow:0 2px 12px rgba(0,0,0,.28)}
+.smartcampus-network-canvas{opacity:1!important;filter:drop-shadow(0 0 2px rgba(0,205,255,.35))}
+:root[data-theme="light"] .smartcampus-network-canvas{
+  opacity:1!important;
+  filter:drop-shadow(0 0 3px rgba(0,145,205,.55));
+}
+:root[data-theme="light"] .smartcampus-background::after{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(0,160,215,.22),transparent 38%),
+    radial-gradient(ellipse at 82% 76%,rgba(35,115,195,.18),transparent 42%);
+}
+:root[data-theme="light"] .home-hero::before{
+  opacity:.82;
+  background:
+    radial-gradient(ellipse at 18% 30%,rgba(0,225,245,.30),transparent 38%),
+    radial-gradient(ellipse at 78% 68%,rgba(0,175,225,.28),transparent 42%),
+    linear-gradient(112deg,transparent 32%,rgba(0,190,225,.34) 48%,transparent 66%);
+}
+
+
+/* Remove the stock college photograph from the homepage hero. */
+.home-hero{
+  background-image:
+    radial-gradient(ellipse at 78% 22%,rgba(0,205,255,.20),transparent 38%),
+    radial-gradient(ellipse at 18% 82%,rgba(75,85,220,.18),transparent 42%),
+    linear-gradient(125deg,#07142b 0%,#102b52 52%,#10183b 100%) !important;
+  background-position:center;
+  background-size:cover;
+}
+:root[data-theme="light"] .home-hero{
+  background-image:
+    radial-gradient(ellipse at 78% 22%,rgba(0,165,205,.24),transparent 38%),
+    radial-gradient(ellipse at 18% 82%,rgba(90,100,205,.16),transparent 42%),
+    linear-gradient(125deg,#eaf5ff 0%,#dcecff 52%,#e9eaff 100%) !important;
+}
+:root[data-theme="light"] .home-hero > *{text-shadow:none}
+
+
+/* Floating homepage hero: remove the enclosing panel so the animated page
+   background remains visible behind the logo and hero content. */
+.home-page{max-width:1320px}
+.home-hero{
+  min-height:clamp(420px,68vh,680px);
+  padding:clamp(24px,5vw,76px) clamp(8px,2vw,28px);
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:visible;
+  gap:clamp(24px,5vw,72px);
+}
+.home-hero::before,.home-hero::after{display:none!important;content:none!important}
+.home-hero>div:first-child{position:relative;z-index:2}
+.hero-logo{
+  width:clamp(84px,10vw,132px);
+  height:clamp(84px,10vw,132px);
+  margin:0 0 24px;
+  filter:drop-shadow(0 12px 28px rgba(0,175,230,.24));
+  animation:smartcampus-logo-float 5s ease-in-out infinite;
+}
+.hero-visual{
+  min-height:300px;
+  padding:clamp(18px,3vw,38px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  animation:smartcampus-visual-float 7s ease-in-out infinite;
+}
+.hero-visual strong{
+  font-size:clamp(24px,3vw,38px);
+  line-height:1.15;
+  color:var(--ink);
+  text-shadow:0 0 28px rgba(0,190,230,.16);
+}
+.hero-visual p{color:var(--muted);font-size:15px;letter-spacing:.04em}
+@keyframes smartcampus-logo-float{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-13px) rotate(2deg)}
+}
+@keyframes smartcampus-visual-float{
+  0%,100%{transform:translateY(4px)}
+  50%{transform:translateY(-10px)}
+}
+@media(max-width:850px){
+  .home-hero{min-height:0;padding:34px 6px 44px;gap:10px}
+  .hero-visual{min-height:150px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-logo,.hero-visual{animation:none!important}
+}
+
+
+/* Light-mode cleanup: keep the hero visual as plain floating text, never a card. */
+:root[data-theme="light"] .hero-visual,
+:root[data-theme="light"] .hero-visual-card {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-theme="light"] .hero-visual::before,
+:root[data-theme="light"] .hero-visual::after,
+:root[data-theme="light"] .hero-visual-card::before,
+:root[data-theme="light"] .hero-visual-card::after {
+  content: none !important;
+  display: none !important;
+}
+:root[data-theme="light"] .hero-visual strong,
+:root[data-theme="light"] .hero-visual p {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+
+/* Role-specific portal motion and per-operation visual signatures. */
+#app[data-portal-role="student"] .dashboard-header{--role-accent:#12b8d8}
+#app[data-portal-role="org-admin"] .dashboard-header{--role-accent:#7357df}
+#app[data-portal-role="super-admin"] .dashboard-header{--role-accent:#d28a28}
+#app[data-portal-role] .dashboard-header{position:relative}
+#app[data-portal-role] .dashboard-header::after{content:"";display:block;position:absolute;left:0;bottom:-10px;width:clamp(54px,9vw,112px);height:3px;border-radius:9px;background:var(--role-accent,#16a9c9);transform-origin:left;animation:sc-role-underline .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sc-role-underline{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+.role-card{overflow:hidden;isolation:isolate;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.role-card::before{content:"";position:absolute;inset:-60% auto auto -35%;width:170%;height:150%;z-index:-1;opacity:.0;pointer-events:none;transition:opacity .35s ease;transform:rotate(-18deg)}
+.role-card--student::before{background:radial-gradient(ellipse,rgba(0,190,220,.22),transparent 62%);animation:sc-role-student 7s ease-in-out infinite}
+.role-card--org::before{background:radial-gradient(ellipse,rgba(125,90,235,.23),transparent 62%);animation:sc-role-admin 8s ease-in-out infinite}
+.role-card--super::before{background:radial-gradient(ellipse,rgba(230,165,65,.24),transparent 62%);animation:sc-role-super 9s ease-in-out infinite}
+.role-card:hover::before,.role-card:focus-visible::before{opacity:1}
+.role-card-orbit{position:absolute;right:18px;top:16px;width:36px;height:36px;border:1px solid currentColor;border-radius:50%;opacity:.38;pointer-events:none}
+.role-card--student .role-card-orbit{color:#0aaacb;box-shadow:inset 0 0 12px rgba(0,190,220,.2);animation:sc-orbit 6s linear infinite}
+.role-card--org .role-card-orbit{color:#8061df;border-style:dashed;animation:sc-orbit 10s linear infinite reverse}
+.role-card--super .role-card-orbit{color:#c78a2e;border-radius:9px;transform:rotate(45deg);animation:sc-super-pulse 3s ease-in-out infinite}
+.role-auth-card{position:relative;overflow:hidden;isolation:isolate}
+.role-auth-card .role-auth-accent{position:absolute;right:-54px;top:-62px;width:190px;height:190px;border-radius:50%;opacity:.22;pointer-events:none;filter:blur(2px);animation:sc-auth-breathe 5s ease-in-out infinite}
+.role-auth-card--student .role-auth-accent{background:radial-gradient(circle,#00b8d7,transparent 68%)}
+.role-auth-card--org .role-auth-accent{background:radial-gradient(circle,#8661e8,transparent 68%);animation-duration:7s}
+.role-auth-card--super .role-auth-accent{background:radial-gradient(circle,#d69a3e,transparent 68%);animation-duration:6s}
+@keyframes sc-role-student{50%{transform:translate(13%,10%) rotate(-18deg)}}
+@keyframes sc-role-admin{50%{transform:translate(-8%,12%) rotate(8deg)}}
+@keyframes sc-role-super{50%{transform:translate(8%,-8%) rotate(-28deg)}}
+@keyframes sc-orbit{to{transform:rotate(360deg)}}
+@keyframes sc-super-pulse{50%{scale:1.13;opacity:.72}}
+@keyframes sc-auth-breathe{50%{transform:scale(1.28);opacity:.34}}
+@media(prefers-reduced-motion:reduce){.role-card::before,.role-card-orbit,.role-auth-accent{animation:none!important}}
+
+#app[data-portal-role="student"] .workspace-sidebar{--portal-accent:#0aaecb}
+#app[data-portal-role="org-admin"] .workspace-sidebar{--portal-accent:#8060dd}
+#app[data-portal-role="super-admin"] .workspace-sidebar{--portal-accent:#c78b32}
+#app[data-portal-role] .workspace-sidebar{border-top:3px solid var(--portal-accent,#0aaecb)}
+.operation-toolbar{gap:10px}
+.operation-motion-mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);animation:sc-operation-mark 3s ease-in-out infinite}
+#operationPanel[data-operation-motion="profile"] .operation-motion-mark{border-radius:50%;animation:sc-profile-pulse 2.6s ease-in-out infinite}
+#operationPanel[data-operation-motion="complaint"] .operation-motion-mark{color:#df7652;animation:sc-complaint-shake 4s ease-in-out infinite}
+#operationPanel[data-operation-motion="application"] .operation-motion-mark{border-radius:5px;animation:sc-paper 3.4s ease-in-out infinite}
+#operationPanel[data-operation-motion="service"] .operation-motion-mark{animation:sc-service-spin 7s linear infinite}
+#operationPanel[data-operation-motion="message"] .operation-motion-mark{animation:sc-message-bob 2.8s ease-in-out infinite}
+#operationPanel[data-operation-motion="notice"] .operation-motion-mark{border-radius:5px 5px 12px 5px;animation:sc-notice-wave 3s ease-in-out infinite}
+#operationPanel[data-operation-motion="notification"] .operation-motion-mark{animation:sc-notification-ring 3.5s ease-in-out infinite}
+@keyframes sc-operation-mark{50%{transform:translateY(-3px) scale(1.06)}}
+@keyframes sc-profile-pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--brand) 10%,transparent);transform:scale(1.08)}}
+@keyframes sc-complaint-shake{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-9deg)}94%{transform:rotate(8deg)}97%{transform:rotate(-4deg)}}
+@keyframes sc-paper{50%{transform:translateY(-3px) rotate(-5deg)}}
+@keyframes sc-service-spin{to{transform:rotate(360deg)}}
+@keyframes sc-message-bob{50%{transform:translateY(-4px) scale(1.06)}}
+@keyframes sc-notice-wave{50%{transform:rotate(8deg) translateY(-3px)}}
+@keyframes sc-notification-ring{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}82%{transform:rotate(12deg)}88%{transform:rotate(-7deg)}}
+.sc-motion-enter{animation:sc-enter .62s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sc-enter{from{opacity:0;transform:translateY(16px) scale(.99);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+
+/* Pointer proximity: menu items subtly respond before they are hovered. */
+.workspace-nav{perspective:700px}
+.sidebar-link{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),0) scale(calc(1 + var(--pointer-proximity,0)*.055));transform-origin:center;transition:background .2s ease,color .2s ease,transform .16s ease,box-shadow .2s ease}
+.sidebar-link[style*="--pointer-proximity"]{box-shadow:0 5px 18px rgba(35,125,190,calc(var(--pointer-proximity,0)*.10))}
+.role-card,.menu-card{transform:scale(calc(1 + var(--pointer-proximity,0)*.025));transition:transform .18s ease,border-color .25s ease,box-shadow .25s ease}
+.smartcampus-cursor-glow{position:fixed;left:0;top:0;z-index:9999;width:32px;height:32px;border:1px solid rgba(0,174,220,.65);border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;box-shadow:0 0 16px rgba(0,185,225,.26),inset 0 0 10px rgba(0,185,225,.12);transition:transform .075s linear,opacity .18s ease,width .18s ease,height .18s ease,background .18s ease}
+.smartcampus-cursor-glow.is-visible{opacity:.82}
+.smartcampus-cursor-glow.is-pressed{width:22px;height:22px;background:rgba(0,185,225,.12)}
+:root[data-theme="light"] .smartcampus-cursor-glow{mix-blend-mode:multiply;border-color:rgba(0,115,165,.62);box-shadow:0 0 15px rgba(0,135,185,.2)}
+@media(hover:none),(pointer:coarse){.smartcampus-cursor-glow{display:none!important}.sidebar-link,.role-card,.menu-card{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.smartcampus-cursor-glow{display:none!important}.sidebar-link,.role-card,.menu-card{transform:none!important;transition:none!important}.operation-motion-mark{animation:none!important}.sc-motion-enter{animation:none!important}}
+
+.sc-motion-enter--student{animation-name:sc-enter-student}
+.sc-motion-enter--admin{animation-name:sc-enter-admin}
+.sc-motion-enter--super{animation-name:sc-enter-super}
+@keyframes sc-enter-student{from{opacity:0;transform:translateY(24px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes sc-enter-admin{from{opacity:0;transform:translateX(-28px);filter:blur(4px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
+@keyframes sc-enter-super{from{opacity:0;transform:scale(.94) rotate(1.5deg);filter:blur(5px)}to{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
